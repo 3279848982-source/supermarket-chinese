@@ -1,0 +1,3737 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>邻里生鲜超市 · 初级汉语互动购物游戏</title>
+  <style>
+/**
+ * style.css
+ * 邻里生鲜超市 · 初级汉语互动游戏界面样式
+ * 设计准则：100vh零滚动桌面布局、低饱和奶油/薄荷绿/浅木/暖橙配色、高对比度无遮挡、克制建筑感边框
+ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, sans-serif;
+  background-color: #EFE9DC;
+  color: #3B2F26;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.game-app {
+  --bg-page: #EFE9DC;
+  --bg-paper: #FAF6EE;
+  --bg-subtle: #F3EDE1;
+  --bg-wood-soft: #E8DCC8;
+  --wood-light: #E5CFAF;
+  --wood-mid: #CCA97E;
+  --wood-dark: #9E784E;
+  --mint: #78B8A0;
+  --mint-soft: #E2F0EA;
+  --mint-dark: #4A836E;
+  --orange: #E58A54;
+  --orange-soft: #F8E5D6;
+  --orange-dark: #C26833;
+  --danger: #C95B4B;
+  --danger-soft: #F9E4E0;
+  --ink: #3B2F26;
+  --ink-muted: #6E5D4F;
+  --line: #CFC1AC;
+  --line-strong: #A68E71;
+
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: 58px minmax(0, 1fr) 114px;
+  background-color: var(--bg-page);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+/* ====== 拼音与英文翻译独立开关控制 ====== */
+.py-text,
+.en-text {
+  display: none;
+}
+
+.game-app.show-pinyin .py-text {
+  display: block;
+}
+
+.game-app.show-pinyin span.py-text {
+  display: inline;
+}
+
+.game-app.show-en .en-text {
+  display: block;
+}
+
+.game-app.show-en span.en-text {
+  display: inline;
+}
+
+.py-text {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--mint-dark);
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}
+
+.en-text {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--ink-muted);
+  line-height: 1.3;
+}
+
+/* ====== 通用按钮与矢量图标 ====== */
+.svg-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.svg-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+button, select, input, textarea {
+  font-family: inherit;
+  color: var(--ink);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background-color: var(--bg-paper);
+  color: var(--ink);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background-color: var(--bg-wood-soft);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-mint {
+  background-color: var(--mint);
+  border-color: #3E6F5C;
+  color: #FFFFFF;
+}
+
+.btn-mint:hover {
+  background-color: #67A890;
+}
+
+.btn-orange {
+  background-color: var(--orange);
+  border-color: #A85524;
+  color: #FFFFFF;
+}
+
+.btn-orange:hover {
+  background-color: #D67B45;
+}
+
+.btn-toggle[aria-pressed="true"] {
+  background-color: var(--mint-soft);
+  border-color: var(--mint-dark);
+  color: var(--mint-dark);
+}
+
+.btn-toggle .state-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #BFB3A2;
+}
+
+.btn-toggle[aria-pressed="true"] .state-dot {
+  background-color: var(--mint-dark);
+}
+
+/* ====== 1. 顶部简洁任务与教学脚手架栏 (58px) ====== */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 14px;
+  background-color: var(--bg-paper);
+  border-bottom: 1.5px solid var(--line-strong);
+  min-width: 0;
+}
+
+.top-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  background-color: var(--wood-light);
+  border: 1.5px solid var(--wood-dark);
+  border-radius: 4px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.level-select {
+  height: 32px;
+  padding: 0 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background-color: var(--bg-subtle);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 5px;
+  cursor: pointer;
+  outline: none;
+}
+
+.top-mission {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 12px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.mission-zh-line {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mission-sub-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.top-hints {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hint-divider {
+  width: 1px;
+  height: 22px;
+  background-color: var(--line);
+  margin: 0 2px;
+}
+
+/* ====== 2. 中央游戏主工作区 (Scene + Right Persistent Sidebar) ====== */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 324px;
+  gap: 12px;
+  padding: 10px 14px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stage-panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #E7DFD0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+}
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+
+#gameCanvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  aspect-ratio: 880 / 520;
+  border: 1.5px solid var(--wood-dark);
+  border-radius: 4px;
+  background-color: #F6F2E9;
+  cursor: pointer;
+}
+
+.stage-controls-hint {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  background-color: rgba(250, 246, 238, 0.92);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.stage-directional-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background-color: var(--orange-soft);
+  border: 1.5px solid var(--orange-dark);
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  z-index: 8;
+}
+
+.stage-directional-banner.visible {
+  display: inline-flex;
+}
+
+/* ====== 货架近景选购抽屉 (真实木架/冷柜分层质感，零遮挡) ====== */
+.shelf-drawer {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  bottom: 12px;
+  width: min(460px, calc(100% - 24px));
+  display: none;
+  flex-direction: column;
+  background-color: var(--bg-paper);
+  border: 2px solid var(--wood-dark);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(59, 47, 38, 0.16);
+  z-index: 15;
+  overflow: hidden;
+}
+
+.shelf-drawer.open {
+  display: flex;
+}
+
+.shelf-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background-color: var(--wood-light);
+  border-bottom: 1.5px solid var(--wood-dark);
+}
+
+.shelf-drawer[data-kind="cooler"] .shelf-drawer-header {
+  background-color: var(--mint-soft);
+  border-bottom-color: var(--mint-dark);
+}
+
+.shelf-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.shelf-title-zh {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.shelf-products-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  background-color: var(--bg-subtle);
+}
+
+.product-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px;
+  background-color: var(--bg-paper);
+  border: 1.5px solid var(--line-strong);
+  border-bottom: 4px solid var(--wood-mid);
+  border-radius: 5px;
+  gap: 6px;
+}
+
+.shelf-drawer[data-kind="cooler"] .product-slot {
+  border-bottom-color: #96B8C4;
+}
+
+.product-slot-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.product-art {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px;
+}
+
+.product-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.product-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.product-name-zh {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.price-tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  margin-top: 2px;
+  padding: 1px 6px;
+  width: fit-content;
+  background-color: var(--orange-soft);
+  border: 1px solid var(--orange);
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--orange-dark);
+}
+
+.in-cart-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background-color: var(--mint-soft);
+  color: var(--mint-dark);
+  border: 1px solid var(--mint-dark);
+  border-radius: 3px;
+}
+
+.product-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.product-actions .btn {
+  height: 28px;
+  font-size: 12px;
+}
+
+.product-actions .btn-buy {
+  flex: 1;
+}
+
+/* ====== 3. 右侧常驻栏：任务清单、预算与购物车 (324px) ====== */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel-card {
+  background-color: var(--bg-paper);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background-color: var(--bg-subtle);
+  border-bottom: 1.5px solid var(--line);
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* 购物清单与预算模块 */
+.checklist-card {
+  flex-shrink: 0;
+  max-height: 44%;
+  display: flex;
+  flex-direction: column;
+}
+
+.budget-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  background-color: var(--mint-soft);
+  border: 1px solid var(--mint-dark);
+  color: var(--mint-dark);
+  border-radius: 4px;
+}
+
+.budget-pill.over-budget {
+  background-color: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.checklist-body {
+  padding: 8px 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 12.5px;
+}
+
+.task-item.done {
+  background-color: var(--mint-soft);
+  border-color: var(--mint);
+}
+
+.task-check-box {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 3px;
+  background-color: var(--bg-paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--mint-dark);
+}
+
+.task-item.done .task-check-box {
+  border-color: var(--mint-dark);
+  background-color: var(--mint);
+  color: #FFFFFF;
+}
+
+.task-item-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-zh {
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+/* 购物车模块 */
+.cart-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cart-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cart-empty {
+  margin: auto 0;
+  padding: 16px 10px;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.cart-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.cart-thumb {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+.cart-thumb svg {
+  width: 100%;
+  height: 100%;
+}
+
+.cart-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cart-price-sub {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.cart-stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.step-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.step-btn:hover {
+  background-color: var(--bg-wood-soft);
+}
+
+.step-qty {
+  min-width: 18px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.putback-btn {
+  padding: 2px 6px;
+  height: 22px;
+  font-size: 11px;
+  font-weight: 600;
+  background-color: var(--bg-paper);
+  color: var(--danger);
+  border: 1px solid #D9A7A0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.putback-btn:hover {
+  background-color: var(--danger-soft);
+}
+
+.cart-footer {
+  padding: 8px 12px;
+  background-color: var(--bg-subtle);
+  border-top: 1.5px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cart-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cart-total-amount {
+  font-size: 15px;
+  color: var(--orange-dark);
+}
+
+.cart-footer-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.cart-footer-actions .btn-checkout {
+  flex: 1;
+}
+
+/* ====== 4. 底部动态交互提示与 NPC 对话区 (114px) ====== */
+.bottom-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 16px;
+  background-color: var(--bg-paper);
+  border-top: 1.5px solid var(--line-strong);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.speaker-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.portrait-frame {
+  width: 76px;
+  height: 76px;
+  border: 1.5px solid var(--wood-dark);
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: var(--bg-subtle);
+  flex-shrink: 0;
+}
+
+.portrait-frame svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dialogue-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+
+.dialogue-header-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.speaker-tag {
+  padding: 1px 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background-color: var(--wood-light);
+  border: 1px solid var(--wood-dark);
+  border-radius: 3px;
+  color: var(--ink);
+}
+
+.proximity-pill {
+  padding: 1px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background-color: var(--mint-soft);
+  border: 1px solid var(--mint-dark);
+  color: var(--mint-dark);
+  border-radius: 3px;
+}
+
+.dialogue-zh {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dialogue-sub-group {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  row-gap: 1px;
+}
+
+.dialogue-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 390px;
+  flex-shrink: 0;
+}
+
+.choice-chip {
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background-color: var(--bg-subtle);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.choice-chip:hover {
+  background-color: var(--orange-soft);
+  border-color: var(--orange-dark);
+}
+
+/* ====== 5. 抛物线商品飞入购物车动画层 ====== */
+.flying-item {
+  position: fixed;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+  z-index: 999;
+  transition: transform 0.52s cubic-bezier(0.22, 0.85, 0.36, 1), opacity 0.52s ease;
+}
+
+.flying-item svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ====== 6. 结算学习反馈小票弹窗 & 教案工坊弹窗 ====== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(42, 33, 26, 0.48);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-dialog {
+  width: min(640px, 100%);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-paper);
+  border: 2px solid var(--wood-dark);
+  border-radius: 6px;
+  box-shadow: 0 12px 32px rgba(42, 33, 26, 0.25);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background-color: var(--wood-light);
+  border-bottom: 1.5px solid var(--wood-dark);
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.modal-body {
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.receipt-scan-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background-color: var(--mint-soft);
+  border: 1.5px solid var(--mint-dark);
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--mint-dark);
+}
+
+.feedback-section-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 6px 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.vocab-review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.vocab-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.vocab-card-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.vocab-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.vocab-card-zh {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.vocab-card-py {
+  font-size: 11px;
+  color: var(--mint-dark);
+}
+
+.vocab-card-en {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.error-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.error-log-item {
+  padding: 8px 10px;
+  background-color: var(--orange-soft);
+  border-left: 3px solid var(--orange-dark);
+  border-radius: 3px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.review-advice-box {
+  padding: 10px 12px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 16px;
+  background-color: var(--bg-subtle);
+  border-top: 1.5px solid var(--line);
+}
+
+/* 教师教案工坊表单 */
+.teacher-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.teacher-form-row label {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.teacher-form-row input,
+.teacher-form-row textarea {
+  padding: 7px 9px;
+  font-size: 12.5px;
+  background-color: #FFFFFF;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 4px;
+}
+
+/* 窄屏自适应回退（保证不重叠不截断） */
+@media (max-width: 980px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 275px;
+  }
+  .dialogue-choices {
+    max-width: 280px;
+  }
+}
+
+  html,body{height:auto;min-height:100%;overflow:auto;background:#f6f3e7}
+.game-app{--mint:#218364;--mint-dark:#166047;--mint-soft:#e3f6e9;--bg-page:#f6f3e7;--bg-paper:#fffef9;--bg-subtle:#f8f6eb;--ink:#273f37;--ink-muted:#68746a;--line:#e6dfca;--line-strong:#d8d9c8;--wood-light:#ffebbf;--wood-dark:#dbc49b;--orange:#e75e27;--orange-dark:#c54b15;--gap:16px;height:auto;width:min(100%,calc(166vh + 22px),1620px);margin:auto;display:block;padding:0 22px 16px;overflow:visible}
+.btn,.level-select,.step-btn,.putback-btn,.choice-chip{border-radius:10px;border-width:1px;min-height:34px;font-size:14px;padding:0 12px}
+button:focus-visible,select:focus-visible{outline:3px solid #f39229;outline-offset:-3px}
+.btn:hover,.choice-chip:hover,.step-btn:hover{background:#fff1cb;border-color:#eda847}
+.btn-mint,.btn-mint:hover,.btn-toggle[aria-pressed=true]{background:#17765b;border-color:#146a48;color:white}
+.btn-toggle[aria-pressed=true] .state-dot{background:#fff}
+.top-bar{background:transparent;border:0;height:74px;padding:0 2px}
+.brand-mark{padding:0;background:none;border:0;color:#12593f;font-size:22px;font-weight:900;gap:9px;white-space:nowrap}
+.level-select{background:#fffef9;max-width:270px;padding:0 10px;margin-left:14px;height:38px}
+.top-hints{gap:9px}.top-hints .btn{height:38px}
+#btnLocationHint[aria-pressed=false]{background:#ffedbd;color:#85470f;border-color:#f3cc72}
+#btnTeacherOpen{background:none;border:0;padding:0 4px}
+.workspace{padding:0;grid-template-columns:minmax(0,1fr) clamp(314px,26vw,392px);gap:var(--gap);overflow:visible}
+.play{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+.stage-panel,.panel-card,.bottom-bar,.modal-dialog,.shelf-drawer{background:#fffef9;border-radius:20px;border:1px solid #dfdac6;box-shadow:0 3px 0 #5a49240c,0 3px 12px #715f3510}
+.stage-panel{display:block;padding:5px}
+.canvas-wrap{padding:0;height:auto;border-radius:15px;overflow:hidden}
+#gameCanvas{border:0;border-radius:0;width:100%;height:auto;touch-action:manipulation}
+.stage-controls-hint{position:static;justify-content:space-between;padding:10px 14px 5px;font-weight:500;font-size:13px;color:#596a5f;background:none;border:0}
+kbd{font:600 12px inherit;font-family:inherit;border-radius:5px;border:1px solid #dcdccb;border-bottom-width:2px;padding:1px 5px;background:#faf9f2}
+.stage-directional-banner{width:96%;top:auto;bottom:43px;border-radius:12px;background:#fff4d0;border-color:#eba448;padding:10px;pointer-events:none}
+.side-panel{overflow:visible;gap:var(--gap);height:0;min-height:100%}
+.panel-header{padding:16px 18px 10px;background:none;border:0}
+.panel-title{font-size:18px;color:#185940;gap:8px}
+.panel-title .svg-icon{width:21px;height:21px}
+#progress,#cartCountBadge,.budget-pill{padding:3px 9px;font-size:13px;color:#216c50;background:#e3f5e9;border:0;border-radius:20px}
+.budget-pill{background:#fff0cb;color:#87540a}.budget-pill.over-budget{background:#ffdddd;color:#b63219}
+.checklist-card{max-height:52%}
+.notes{overflow:auto;padding:0 17px 15px}
+.top-mission{margin:0;background:transparent;display:block;border:0;padding:0}
+.mission-zh-line,.mission-sub-line{white-space:normal;overflow:visible;font-size:15px;line-height:1.6;font-weight:500;display:block}
+.py-text,.en-text{font-size:13px;line-height:1.42;overflow-wrap:anywhere}
+.game-app.show-pinyin .mission-sub-line .py-text,.game-app.show-en .mission-sub-line .en-text{display:block}
+.sound{display:flex;gap:7px;padding:9px 0 12px}
+.sound .btn,#btnDialogueSpeak,#btnResetCart{font-size:13px!important;border-radius:9px;color:#176a51;background:#eaf5ed;border:0;min-height:29px;height:29px;padding:0 10px}
+.sound .btn:hover,#btnDialogueSpeak:hover,#btnResetCart:hover{background:#d1ebd9}
+.checklist-body{padding:0;overflow:visible;gap:7px}
+.task-item{width:100%;text-align:left;cursor:pointer;font-size:15px;padding:10px 11px;align-items:center;border-radius:11px;background:#fffaf0;border-color:#ede4cd;gap:10px}
+.task-item:hover{border-color:#258259;background:#eef9ea}
+.go{font-size:12px;color:#227050;font-weight:700;white-space:nowrap}
+.task-check-box{border-radius:50%;width:20px;height:20px;border-color:#bbb89d}
+.task-item.done .task-zh{text-decoration:line-through;color:#577566}
+.cart-card .panel-header{border-bottom:1px dashed var(--line)}
+.cart-list{padding:6px 13px}
+.cart-empty{padding:0;font-size:14px;font-weight:500;color:#728072}
+.cart-empty svg{max-height:8vh}
+.cart-footer{padding:10px 18px 16px;background:transparent;border-top:1.5px dashed #dad6c3}
+.cart-summary-row{font-size:15px}.cart-total-amount{font-size:24px}
+.btn-checkout,.btn-checkout:hover{background:#ec6328;border:0;box-shadow:0 3px 0 #bf491d;height:45px;border-radius:12px;font-size:16px;letter-spacing:.5px}
+.btn-checkout:hover{background:#d95018}
+.cart-row{padding:6px;gap:5px;border:none;border-radius:10px}
+.cart-name{white-space:normal;overflow-wrap:anywhere;font-size:14px}
+.step-btn,.putback-btn{min-height:28px;padding:0 5px;width:auto;min-width:26px;font-size:14px;border-radius:8px}
+.putback-btn{font-size:12px}
+.bottom-bar{padding:13px 17px;flex:1;min-height:118px;overflow:visible}
+.portrait-frame{width:78px;height:78px;border-radius:50%;border:3px solid #c7e1cd;background:#e5f4d9}
+.portrait-frame canvas{width:100%}
+.speaker-tag{font-size:16px;padding:0;border:0;color:#166344;background:none}
+.proximity-pill{display:none}
+.dialogue-main{gap:6px;max-height:210px;overflow:auto;justify-content:start}
+.dialogue-zh{display:block;overflow:visible;font-size:16px;font-weight:500;line-height:1.5}
+.dialogue-choices{width:32%;flex-direction:column;align-items:stretch;gap:5px}
+.choice-chip{padding:5px 11px;min-height:29px;font-size:13px;background:#edf7ed;color:#195d47;border-color:#c9e6d7}
+.choice-chip:after{content:"›";float:right;color:#488869}
+.choice-chip:last-child{background:#fff1d8;border-color:#f7dab1;color:#964815}
+.shelf-drawer{inset:4% 5%;width:auto;box-shadow:0 0 0 100vmax #422b155c,0 9px 32px #34261644}
+.shelf-products-grid{grid-template-columns:repeat(3,minmax(0,1fr));padding:14px;gap:12px}
+.product-slot{border-radius:14px;padding:12px;border:1px solid #e6dfca;justify-content:center;gap:12px}
+.product-slot-top{flex-direction:column;text-align:center;gap:4px;cursor:pointer}
+.product-meta{align-items:center}.product-name-zh,.shelf-title-zh{font-size:18px}
+.product-art{width:80px;height:71px;border:none;background:transparent;padding:0}
+.price-tag{background:none;border:none;font-size:14px;margin:0}
+.product-actions .btn{font-size:13px;padding:0 7px}
+.in-cart-badge{border-radius:8px;border:0}
+.modal-header,.modal-footer{background:#f6f6e8}
+@media(max-width:1120px){
+.game-app{--gap:10px;padding:0 10px 12px}
+.brand-mark{font-size:18px}.level-select{max-width:210px;margin:0}
+.top-hints{gap:5px}.top-hints .btn{padding:0 7px}
+.product-slot{padding:7px;gap:4px}.product-art{width:54px;height:48px}
+.shelf-drawer{inset:1.5%}
+.bottom-bar{padding:11px;gap:9px}.portrait-frame{width:58px;height:58px}
+}
+@media(max-width:920px){
+.top-bar{height:auto;padding:10px 0;flex-wrap:wrap;gap:6px}
+.top-left,.top-hints{justify-content:space-between;width:100%}
+.stage-controls-hint span+span{display:none}
+.shelf-products-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:820px){
+.game-app{max-width:720px}
+.workspace{display:flex;flex-direction:column}
+.side-panel,.play{display:contents}
+.stage-panel{order:1}.checklist-card{order:2;max-height:none}.bottom-bar{order:3}.cart-card{order:4;min-height:280px}
+.cart-list{max-height:340px;min-height:90px}
+.shelf-drawer{position:fixed;inset:5vh 3vw auto;max-height:88dvh;box-shadow:0 0 0 120vmax #24332599}
+body:has(.shelf-drawer.open),body:has(.modal-backdrop.open){overflow:hidden}
+.stage-directional-banner{bottom:4px;font-size:12px}
+.dialogue-choices{width:100%;max-width:none;flex-direction:row;justify-content:start}
+.bottom-bar{flex-wrap:wrap}.dialogue-main{min-width:65%;max-height:none}
+.top-hints .btn,.level-select{font-size:12px;min-height:32px;height:32px}
+.level-select{width:48%}.brand-mark{font-size:16px;gap:4px}.brand-mark svg{width:30px;height:30px}
+.hint-divider,.state-dot{display:none}
+.top-hints .btn{padding:0 5px}
+.panel-header{padding:10px 14px 6px}.notes{padding:0 12px 10px}
+.modal-backdrop{padding:8px}.modal-footer{flex-wrap:wrap}
+.vocab-review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:470px){
+.shelf-products-grid{gap:6px;padding:6px}
+.product-actions .btn{padding:0 4px;font-size:12px}
+.price-tag{flex-wrap:wrap;justify-content:center}
+.product-actions .btn-listen span+span{display:none}
+.stage-controls-hint{justify-content:center;font-size:12px;padding:5px 0 0}
+.shelf-drawer .product-slot{padding:6px}.product-name-zh{font-size:16px}
+}
+.mission-zh-line{text-wrap:pretty}
+.mobile-feedback{display:none}
+#voiceAlert{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);z-index:500;background:#174c3a;color:white;padding:10px 16px;font-size:14px;border-radius:13px;pointer-events:none}
+@media(max-width:820px){.mobile-feedback{display:block;font-size:13px;padding:8px 12px;line-height:1.4;color:#166047}}
+</style>
+</head>
+<body><div id="voiceAlert" hidden role="status">语音暂不可用，请检查设备的普通话语音包。</div>
+  <div class="game-app" id="gameApp">
+    <!-- 1. 顶部简洁任务栏与四维提示开关 -->
+    <header class="top-bar">
+      <div class="top-left">
+        <div class="brand-mark"><svg width="43" height="42" viewBox="0 0 48 46" fill="none" stroke="#174f40" stroke-width="2.1" stroke-linejoin="round"><rect x="6" y="14" width="36" height="27" rx="4" fill="#ffe6aa"/><path d="M12 41V26h10v15M28 26h9v8h-9z" fill="#89c4a7"/><path d="M9 6h30l6 10q0 10-8 4-5 5-9 0-4 5-9 0-5 5-9-1-7 6-7-3Z" fill="#fdfbe8"/><path d="M9 7h6l-3 10q-5 8-8 0zm12 0h6l1 10q-4 8-8 0zm12 0h6l5 10q-4 8-8 0Z" stroke="none" fill="#f47b38"/><path d="M3 41h42" stroke-linecap="round"/></svg>邻里生鲜超市</div>
+        <select class="level-select" id="levelSelect" aria-label="选择学习关卡"></select>
+              </div>
+
+            <div class="top-hints" role="toolbar" aria-label="汉语学习辅助工具">
+                
+        <button type="button" class="btn btn-toggle" id="btnTogglePinyin" aria-pressed="false">
+          <span class="state-dot"></span>
+          <span>拼音</span>
+        </button>
+        <button type="button" class="btn btn-toggle" id="btnToggleEn" aria-pressed="false">
+          <span class="state-dot"></span>
+          <span>翻译</span>
+        </button>
+        <button type="button" class="btn btn-toggle" id="btnLocationHint" title="使用中文方位词提示目标货架位置">
+          <span class="svg-icon" data-icon="compass"></span>
+          <span>位置提示</span>
+        </button>
+<div class="hint-divider"></div><button type="button" class="btn" id="btnTeacherOpen" title="自定义关卡与导出教案数据">
+          <span class="svg-icon" data-icon="teacher"></span>
+          <span>教案工坊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. 中央游戏场景 + 右侧常驻购物清单与购物车 -->
+    <main class="workspace">
+      <div class="play"><section class="stage-panel" aria-label="超市场景互动区">
+        <!-- 方位词提示横幅 -->
+        <div class="stage-directional-banner" id="directionalBanner">
+          <span class="svg-icon" data-icon="compass"></span>
+          <span id="directionalBannerText"></span>
+        </div>
+
+        <!-- 2.5D Canvas 俯视斜视角主舞台 -->
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="gameCanvas" width="880" height="520"></canvas>
+        </div>
+
+        <div class="stage-controls-hint"><span>点击货架选购，点击地面移动</span><span><kbd>WASD</kbd> / <kbd>方向键</kbd> 移动　 <kbd>空格</kbd> 互动</span></div>
+        <!-- 货架近景分层选购抽屉 -->
+        <aside class="shelf-drawer" id="shelfDrawer" aria-label="货架商品详情">
+          <div class="shelf-drawer-header">
+            <div class="shelf-title-group">
+              <div class="shelf-title-zh" id="shelfTitleZh">货架名称</div>
+              <div class="py-text" id="shelfTitlePy"></div>
+              <div class="en-text" id="shelfTitleEn"></div>
+            </div>
+            <button type="button" class="btn" id="btnCloseShelf">
+              <span class="svg-icon" data-icon="close"></span>
+              <span>返回卖场</span>
+            </button>
+          </div>
+          <div class="mobile-feedback" aria-live="polite"></div><div class="shelf-products-grid" id="shelfProductsGrid"></div>
+        </aside>
+      </section>
+
+<footer class="bottom-bar" aria-label="人物对话与交互提示">
+      <div class="speaker-box">
+        <div class="portrait-frame" id="speakerPortrait"></div>
+      </div>
+
+      <div class="dialogue-main">
+        <div class="dialogue-header-row">
+          <span class="speaker-tag" id="speakerNameTag">导购员 · 林姐</span>
+          <button type="button" class="btn" id="btnDialogueSpeak" style="height:22px;padding:0 7px;font-size:11px;">
+            <span class="svg-icon" data-icon="audio"></span>
+            <span>听对话</span>
+          </button>
+          <span class="proximity-pill" id="proximityPill">点击地面或按方向键走动探索</span>
+        </div>
+        <div class="dialogue-zh" id="dialogueZh" aria-live="polite">欢迎光临邻里生鲜超市！需要找什么商品，随时过来问我。</div>
+        <div class="dialogue-sub-group">
+          <span class="py-text" id="dialoguePy"></span>
+          <span class="en-text" id="dialogueEn"></span>
+        </div>
+      </div>
+
+      <div class="dialogue-choices" id="dialogueChoices"></div>
+    </footer></div>
+
+      <!-- 右侧常驻购物清单、预算与实时购物车 -->
+      <aside class="side-panel" aria-label="购物清单与购物车">
+        <section class="panel-card checklist-card">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="svg-icon" data-icon="list"></span><span>购物清单</span><span id="progress"></span>
+            </div>
+            <div class="budget-pill" id="budgetPill">
+              <span class="svg-icon" data-icon="coin"></span>
+              <span id="budgetText">¥0 / ¥25</span>
+            </div>
+          </div>
+          <div class="notes"><div class="top-mission" id="topMissionBox">
+        <div class="mission-zh-line" id="missionZh">正在加载任务...</div>
+        <div class="mission-sub-line">
+          <span class="py-text" id="missionPy"></span>
+          <span class="en-text" id="missionEn"></span>
+        </div>
+      </div>
+
+<div class="sound"><button type="button" class="btn" id="btnReplayAudio" title="以正常语速朗读当前任务">
+          <span class="svg-icon" data-icon="audio"></span>
+          <span>听任务</span>
+        </button>
+        <button type="button" class="btn" id="btnSlowAudio" title="以慢速清晰朗读当前任务">
+          <span class="svg-icon" data-icon="slow"></span>
+          <span>慢速</span>
+        </button>
+</div><div class="checklist-body" id="checklistBody"></div></div>
+        </section>
+
+        <section class="panel-card cart-card" id="cartCard">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="svg-icon" data-icon="cart"></span>
+              <span>购物车</span>
+              <span id="cartCountBadge">(0 件)</span>
+            </div>
+            <button type="button" class="btn" id="btnResetCart" style="height:26px;padding:0 8px;font-size:11.5px;">
+              <span class="svg-icon" data-icon="reset"></span>
+              <span>重置</span>
+            </button>
+          </div>
+
+          <div class="cart-list" id="cartList"></div>
+
+          <div class="cart-footer">
+            <div class="cart-summary-row">
+              <span>当前合计</span>
+              <span class="cart-total-amount" id="cartTotalAmount">¥0</span>
+            </div>
+            <div class="cart-footer-actions">
+              <button type="button" class="btn btn-orange btn-checkout" id="btnGoCheckout">
+                <span>去收银台结账　→</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- 3. 底部动态交互提示与 NPC 真实情境对话栏 -->
+        <!-- 4. 结账动画与学习反馈报告弹窗 -->
+    <div class="modal-backdrop" id="settlementModal" role="dialog" aria-modal="true" aria-labelledby="settlementTitle">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div class="modal-title" id="settlementTitle">结账小票与本轮汉语学习反馈</div>
+          <button type="button" class="btn" id="btnCloseSettlement">
+            <span class="svg-icon" data-icon="close"></span>
+            <span>关闭</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="receipt-scan-bar" id="receiptScanBar">
+            <span id="receiptScanStatus">正在扫码核对商品...</span>
+            <span id="receiptPaidAmount">实付 ¥0</span>
+          </div>
+
+          <div>
+            <h3 class="feedback-section-title">本轮掌握核心词汇（点击卡片可跟读发音）</h3>
+            <div class="vocab-review-grid" id="settlementVocabGrid"></div>
+          </div>
+
+          <div>
+            <h3 class="feedback-section-title">选购与结账纠错记录</h3>
+            <div class="error-log-list" id="settlementErrorList"></div>
+          </div>
+
+          <div>
+            <h3 class="feedback-section-title">学习总结与复习建议</h3>
+            <div class="review-advice-box" id="settlementAdviceBox"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="btnRetryLevel">重新体验本关</button>
+          <button type="button" class="btn btn-mint" id="btnNextLevel">进入下一关</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. 教案工坊弹窗（支持教师编辑自定义购物任务与导出 JSON） -->
+    <div class="modal-backdrop" id="teacherModal" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div class="modal-title" id="teacherModalTitle">国际中文教师 · 购物任务教案工坊</div>
+          <button type="button" class="btn" id="btnCloseTeacher">
+            <span class="svg-icon" data-icon="close"></span>
+            <span>关闭</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="teacher-form-row">
+            <label for="customTitleInput">自定义关卡名称</label>
+            <input type="text" id="customTitleInput" value="第六关：教师自定义任务" />
+          </div>
+          <div class="teacher-form-row">
+            <label for="customZhInput">中文任务指令（主要呈现信息）</label>
+            <input type="text" id="customZhInput" value="请买一瓶绿茶和一盒饼干，预算十八块。" />
+          </div>
+          <div class="teacher-form-row">
+            <label for="customPyInput">拼音标注（受“显示拼音”开关控制）</label>
+            <input type="text" id="customPyInput" value="Qǐng mǎi yì píng lǜchá hé yì hé bǐnggān, yùsuàn shíbā kuài." />
+          </div>
+          <div class="teacher-form-row">
+            <label for="customEnInput">英文释义（默认隐藏，受“显示翻译”开关控制）</label>
+            <input type="text" id="customEnInput" value="Please buy one bottle of green tea and one box of biscuits, budget 18 yuan." />
+          </div>
+          <div class="teacher-form-row">
+            <label for="customBudgetInput">预算上限（元）</label>
+            <input type="number" id="customBudgetInput" min="5" max="200" value="18" />
+          </div>
+          <div class="teacher-form-row">
+            <label for="customTargetsInput">目标商品与数量（格式：商品ID:数量，用逗号分隔，如 greentea:1, biscuit:1）</label>
+            <textarea id="customTargetsInput" rows="2">greentea:1, biscuit:1</textarea>
+            <span style="font-size:11.5px;color:#6E5D4F;">
+              可用商品ID：milk(纯牛奶), soymilk(豆奶), yogurt(酸奶), water_bottle(矿泉水), soda_bottle(苏打水), lemon_cup(柠檬水), apple_red(红苹果), apple_green(青苹果), tomato(西红柿), banana(香蕉), watermelon(西瓜), bread(面包), cake(蛋糕), eggs(鲜鸡蛋), noodles(鸡蛋面), greentea(绿茶), juice(橙汁), biscuit(饼干)
+            </span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="btnExportLevels">导出关卡 JSON</button>
+          <button type="button" class="btn btn-mint" id="btnSaveCustomLevel">添加并体验该关卡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+/**
+ * sprites.js
+ * 原创统一风格 SVG & Canvas 2.5D 美术素材库（零 Emoji）
+ * 配色体系：低饱和奶油色(#F6F2E9)、薄荷绿(#78B8A0)、浅木色(#D9BE9B / #B8966E)、暖橙色(#E58A54)、深褐墨线(#3B2F26)
+ */
+
+window.Sprites = (() => {
+  const PALETTE = {
+    ink: "#3B2F26",
+    inkSoft: "#635346",
+    cream: "#FAF6EE",
+    creamDark: "#EAE2D3",
+    mint: "#78B8A0",
+    mintLight: "#DCECE5",
+    mintDark: "#538F79",
+    woodLight: "#E5CFAF",
+    woodMid: "#CCA97E",
+    woodDark: "#9E784E",
+    woodDeep: "#755534",
+    orange: "#E58A54",
+    orangeLight: "#F7DEC9",
+    orangeDark: "#C46A35",
+    redSoft: "#D96B5C",
+    yellowSoft: "#EED07D",
+    blueCool: "#89B6C9",
+    blueLight: "#DFEEF4"
+  };
+
+  // ====== 1. UI 矢量图标（替代所有界面 Emoji） ======
+  const UI_ICONS = {
+    list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="18" rx="3"/><rect x="8" y="2" width="8" height="4" rx="1.4" fill="white"/><path d="M8 11l1 1 2-2m3 1h2m-8 5 1 1 2-2m3 1h2"/></svg>', 
+    audio: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+    slow: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>`,
+    compass: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
+    cart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2.5 4h3l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.8a1.6 1.6 0 0 0 1.5-1.1L21.5 7H6.2"/></svg>`,
+    coin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 8.5l3 3.5 3-3.5"/><path d="M9.5 12h5"/><path d="M9.5 14.8h5"/><path d="M12 12v5.5"/></svg>`,
+    check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+    close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+    reset: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>`,
+    teacher: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+    talk: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
+    pinyin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19L9 5l5 14"/><path d="M5.8 14h6.4"/><path d="M16 8l4-3"/><path d="M17 19v-7a2 2 0 0 1 4 0v7"/></svg>`,
+    translate: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>`,
+    trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`
+  };
+
+  // ====== 3. 16款原创独立包装商品 SVG（带中文包装字样，含教学干扰项） ======
+  function getProductSVG(id) {
+    const svgs = {
+      // 冷藏柜：纯牛奶(盒) vs 豆奶(同款盒装干扰!) vs 酸奶(杯) vs 矿泉水(瓶) vs 苏打水(瓶干扰!) vs 柠檬水(杯量词干扰!)
+      milk: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="24,22 40,12 56,22 56,68 24,68" fill="#FAF6EE" stroke="#3B2F26" stroke-width="2.2" stroke-linejoin="round"/>
+        <polygon points="24,22 40,12 56,22 40,26" fill="#89B6C9" stroke="#3B2F26" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="25" y="34" width="30" height="20" fill="#89B6C9"/>
+        <text x="40" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">纯牛奶</text>
+        <circle cx="40" cy="60" r="3" fill="#89B6C9"/>
+      </svg>`,
+      soymilk: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="24,22 40,12 56,22 56,68 24,68" fill="#FAF5E6" stroke="#3B2F26" stroke-width="2.2" stroke-linejoin="round"/>
+        <polygon points="24,22 40,12 56,22 40,26" fill="#D9B468" stroke="#3B2F26" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="25" y="34" width="30" height="20" fill="#E3C27B"/>
+        <text x="40" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#3B2F26">豆奶</text>
+        <ellipse cx="40" cy="60" rx="4" ry="2.6" fill="#C79F4E"/>
+      </svg>`,
+      yogurt: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="23,28 57,28 52,66 28,66" fill="#FAF6EE" stroke="#3B2F26" stroke-width="2.2" stroke-linejoin="round"/>
+        <rect x="20" y="23" width="40" height="6" rx="3" fill="#78B8A0" stroke="#3B2F26" stroke-width="2"/>
+        <rect x="26" y="38" width="28" height="15" rx="3" fill="#DCECE5"/>
+        <text x="40" y="49" text-anchor="middle" font-size="11" font-weight="700" fill="#3B2F26">酸奶</text>
+      </svg>`,
+      water_bottle: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect x="34" y="11" width="12" height="6" rx="1.5" fill="#5B9BD5" stroke="#3B2F26" stroke-width="2"/>
+        <path d="M32 17 L48 17 L52 28 L52 66 C52 69 28 69 28 66 L28 28 Z" fill="#E3F2F8" stroke="#3B2F26" stroke-width="2.2"/>
+        <rect x="28" y="36" width="24" height="16" fill="#78B8A0" stroke="#3B2F26" stroke-width="1.6"/>
+        <text x="40" y="47" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFF">矿泉水</text>
+      </svg>`,
+      soda_bottle: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect x="34" y="11" width="12" height="6" rx="1.5" fill="#E58A54" stroke="#3B2F26" stroke-width="2"/>
+        <path d="M32 17 L48 17 L52 28 L52 66 C52 69 28 69 28 66 L28 28 Z" fill="#EBF6F5" stroke="#3B2F26" stroke-width="2.2"/>
+        <rect x="28" y="36" width="24" height="16" fill="#E58A54" stroke="#3B2F26" stroke-width="1.6"/>
+        <text x="40" y="47" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFF">苏打水</text>
+        <circle cx="36" cy="28" r="1.5" fill="#89B6C9"/><circle cx="43" cy="31" r="1.2" fill="#89B6C9"/>
+      </svg>`,
+      lemon_cup: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <line x1="45" y1="11" x2="41" y2="27" stroke="#E58A54" stroke-width="3" stroke-linecap="round"/>
+        <path d="M25 27 C25 18 55 18 55 27 Z" fill="#FAF6EE" fill-opacity="0.7" stroke="#3B2F26" stroke-width="2"/>
+        <polygon points="24,27 56,27 51,67 29,67" fill="#F9EBC2" stroke="#3B2F26" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="40" cy="46" r="9" fill="#EED07D" stroke="#3B2F26" stroke-width="1.5"/>
+        <text x="40" y="49" text-anchor="middle" font-size="7.5" font-weight="700" fill="#3B2F26">柠檬水</text>
+      </svg>`,
+
+      // 果蔬生鲜筐：红苹果(便宜 ¥9/袋) vs 青苹果(贵 ¥16/袋) vs 西红柿(同为红色袋装干扰! ¥8/袋) vs 香蕉 vs 西瓜
+      apple_red: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 34 Q40 26 60 34 L56 66 Q40 70 24 66 Z" fill="#FAF6EE" fill-opacity="0.7" stroke="#3B2F26" stroke-width="2"/>
+        <circle cx="33" cy="48" r="11" fill="#D96B5C" stroke="#3B2F26" stroke-width="2"/>
+        <circle cx="47" cy="50" r="11" fill="#D96B5C" stroke="#3B2F26" stroke-width="2"/>
+        <path d="M33 37 Q35 32 38 34" stroke="#538F79" stroke-width="2.2" fill="none"/>
+        <rect x="25" y="54" width="30" height="12" rx="2" fill="#FAF6EE" stroke="#3B2F26" stroke-width="1.5"/>
+        <text x="40" y="63" text-anchor="middle" font-size="8.5" font-weight="700" fill="#3B2F26">红苹果</text>
+      </svg>`,
+      apple_green: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 34 Q40 26 60 34 L56 66 Q40 70 24 66 Z" fill="#FAF6EE" fill-opacity="0.7" stroke="#3B2F26" stroke-width="2"/>
+        <circle cx="33" cy="48" r="11" fill="#95C47D" stroke="#3B2F26" stroke-width="2"/>
+        <circle cx="47" cy="50" r="11" fill="#95C47D" stroke="#3B2F26" stroke-width="2"/>
+        <rect x="25" y="54" width="30" height="12" rx="2" fill="#FAF6EE" stroke="#3B2F26" stroke-width="1.5"/>
+        <text x="40" y="63" text-anchor="middle" font-size="8.5" font-weight="700" fill="#3B2F26">青苹果</text>
+      </svg>`,
+      tomato: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 34 Q40 26 60 34 L56 66 Q40 70 24 66 Z" fill="#FAF6EE" fill-opacity="0.7" stroke="#3B2F26" stroke-width="2"/>
+        <circle cx="33" cy="49" r="10.5" fill="#E05A47" stroke="#3B2F26" stroke-width="2"/>
+        <circle cx="47" cy="49" r="10.5" fill="#E05A47" stroke="#3B2F26" stroke-width="2"/>
+        <path d="M30 39 L33 42 L36 39 M44 39 L47 42 L50 39" stroke="#538F79" stroke-width="2" fill="none"/>
+        <rect x="25" y="54" width="30" height="12" rx="2" fill="#FAF6EE" stroke="#3B2F26" stroke-width="1.5"/>
+        <text x="40" y="63" text-anchor="middle" font-size="8.5" font-weight="700" fill="#3B2F26">西红柿</text>
+      </svg>`,
+      banana: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 26 C22 48 38 62 58 56 C44 54 34 44 33 26 Z" fill="#EED07D" stroke="#3B2F26" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M31 24 C32 44 45 55 62 48 C49 47 40 39 39 24 Z" fill="#F4DC92" stroke="#3B2F26" stroke-width="2.2" stroke-linejoin="round"/>
+        <rect x="26" y="21" width="15" height="6" rx="2" fill="#78B8A0" stroke="#3B2F26" stroke-width="1.8"/>
+        <rect x="26" y="55" width="28" height="12" rx="2" fill="#FAF6EE" stroke="#3B2F26" stroke-width="1.5"/>
+        <text x="40" y="64" text-anchor="middle" font-size="9" font-weight="700" fill="#3B2F26">香蕉</text>
+      </svg>`,
+      watermelon: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="43" r="22" fill="#6AA87E" stroke="#3B2F26" stroke-width="2.2"/>
+        <path d="M30 23 Q26 43 30 63 M40 21 Q36 43 40 65 M50 23 Q46 43 50 63" stroke="#3E6B4E" stroke-width="3" fill="none"/>
+        <rect x="26" y="54" width="28" height="12" rx="2" fill="#FAF6EE" stroke="#3B2F26" stroke-width="1.5"/>
+        <text x="40" y="63" text-anchor="middle" font-size="9" font-weight="700" fill="#3B2F26">西瓜</text>
+      </svg>`,
+
+      // 烘焙主食货架：面包 vs 蛋糕(外观相近干扰) vs 鸡蛋(盒) vs 鸡蛋面(字形包含“鸡蛋”的经典教学干扰!)
+      bread: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 34 C20 22 60 22 60 34 L58 64 L22 64 Z" fill="#D9A86C" stroke="#3B2F26" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M25 36 C25 27 55 27 55 36 L53 60 L27 60 Z" fill="#F2DEC1" stroke="#3B2F26" stroke-width="1.6"/>
+        <rect x="24" y="43" width="32" height="13" rx="2" fill="#E58A54" stroke="#3B2F26" stroke-width="1.6"/>
+        <text x="40" y="53" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">面包</text>
+      </svg>`,
+      cake: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect x="18" y="34" width="44" height="30" rx="4" fill="#FAF6EE" stroke="#3B2F26" stroke-width="2.2"/>
+        <path d="M18 42 Q26 48 34 42 Q42 48 50 42 Q56 47 62 42" fill="none" stroke="#E58A54" stroke-width="2.5"/>
+        <circle cx="40" cy="29" r="5" fill="#D96B5C" stroke="#3B2F26" stroke-width="1.8"/>
+        <text x="40" y="58" text-anchor="middle" font-size="10" font-weight="700" fill="#3B2F26">蛋糕</text>
+      </svg>`,
+      eggs: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect x="15" y="36" width="50" height="26" rx="4" fill="#D9BE9B" stroke="#3B2F26" stroke-width="2.2"/>
+        <ellipse cx="26" cy="34" rx="6" ry="8" fill="#F7E5CE" stroke="#3B2F26" stroke-width="2"/>
+        <ellipse cx="40" cy="34" rx="6" ry="8" fill="#F7E5CE" stroke="#3B2F26" stroke-width="2"/>
+        <ellipse cx="54" cy="34" rx="6" ry="8" fill="#F7E5CE" stroke="#3B2F26" stroke-width="2"/>
+        <rect x="24" y="43" width="32" height="13" rx="2" fill="#FAF6EE" stroke="#3B2F26" stroke-width="1.5"/>
+        <text x="40" y="53" text-anchor="middle" font-size="10" font-weight="700" fill="#3B2F26">鲜鸡蛋</text>
+      </svg>`,
+      noodles: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect x="22" y="16" width="36" height="50" rx="3" fill="#F4E3C1" stroke="#3B2F26" stroke-width="2.2"/>
+        <line x1="28" y1="22" x2="28" y2="60" stroke="#D9B468" stroke-width="2"/>
+        <line x1="34" y1="22" x2="34" y2="60" stroke="#D9B468" stroke-width="2"/>
+        <line x1="46" y1="22" x2="46" y2="60" stroke="#D9B468" stroke-width="2"/>
+        <line x1="52" y1="22" x2="52" y2="60" stroke="#D9B468" stroke-width="2"/>
+        <rect x="22" y="34" width="36" height="16" fill="#D96B5C" stroke="#3B2F26" stroke-width="1.6"/>
+        <text x="40" y="45" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFF">鸡蛋面</text>
+      </svg>`,
+
+      // 零食茶饮货架：绿茶(瓶) vs 橙汁(盒) vs 饼干(盒)
+      greentea: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect x="34" y="12" width="12" height="6" rx="1.5" fill="#538F79" stroke="#3B2F26" stroke-width="2"/>
+        <rect x="28" y="18" width="24" height="49" rx="6" fill="#CFE6D8" stroke="#3B2F26" stroke-width="2.2"/>
+        <rect x="28" y="35" width="24" height="17" fill="#78B8A0" stroke="#3B2F26" stroke-width="1.6"/>
+        <text x="40" y="47" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">绿茶</text>
+      </svg>`,
+      juice: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect x="24" y="18" width="32" height="49" rx="3" fill="#F9D5A7" stroke="#3B2F26" stroke-width="2.2"/>
+        <rect x="35" y="12" width="10" height="6" rx="1" fill="#E58A54" stroke="#3B2F26" stroke-width="1.8"/>
+        <circle cx="40" cy="36" r="7" fill="#E58A54" stroke="#3B2F26" stroke-width="1.5"/>
+        <text x="40" y="57" text-anchor="middle" font-size="10" font-weight="700" fill="#3B2F26">橙汁</text>
+      </svg>`,
+      biscuit: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="22" width="40" height="44" rx="4" fill="#E5CFAF" stroke="#3B2F26" stroke-width="2.2"/>
+        <circle cx="40" cy="37" r="8" fill="#C4925E" stroke="#3B2F26" stroke-width="1.6"/>
+        <circle cx="38" cy="35" r="1" fill="#3B2F26"/><circle cx="43" cy="36" r="1" fill="#3B2F26"/><circle cx="40" cy="40" r="1" fill="#3B2F26"/>
+        <text x="40" y="58" text-anchor="middle" font-size="10" font-weight="700" fill="#3B2F26">饼干</text>
+      </svg>`
+    };
+    return svgs[id] || svgs.milk;
+  }
+
+  // ====== 4. Canvas 2.5D 俯视斜视角场景与家具绘制 ======
+  // 所有场景均由本地 Canvas 绘制。静态场景与货架按设备分辨率缓存。
+  const ink='#62402e', pine='#16634e', ivory='#fff9e5';
+  let g;
+  function paint(fill,stroke,lw=1.5){
+    if(fill){g.fillStyle=fill;g.fill()}
+    if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}
+  }
+  function box(x,y,w,h,r,f,s,l){g.beginPath();g.roundRect(x,y,w,h,r);paint(f,s,l)}
+  function oval(x,y,w,h,f,s,l,a=0){g.beginPath();g.ellipse(x,y,w,h,a,0,Math.PI*2);paint(f,s,l)}
+  function path(d,f,s,l){let p=new Path2D(d);if(f){g.fillStyle=f;g.fill(p)} if(s){g.strokeStyle=s;g.lineWidth=l||1.5;g.stroke(p)}}
+  function line(x,y,u,v,c,w=1.4){g.beginPath();g.moveTo(x,y);g.lineTo(u,v);paint(0,c,w)}
+  function group(x,y,fn,k=1,a=0){g.save();g.translate(x,y);g.rotate(a);g.scale(k,k);fn();g.restore()}
+  function grad(y,h,...colors){let b=g.createLinearGradient(0,y,0,y+h);colors.forEach((c,i)=>b.addColorStop(i/(colors.length-1),c));return b}
+  function write(t,x,y,n,c='#fff',weight=800){g.font=weight+' '+n+'px "PingFang SC","Microsoft YaHei",sans-serif';g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y+.5)}
+  function shade(x,y,w,h,r=6){box(x+4,y+5,w,h,r,'#92552426');box(x+2,y+2,w,h,r,'#71351826')}
+  function shine(x,y,k=1){group(x,y,()=>path('M-5 0Q0 0 0 -8Q0 0 5 0Q0 0 0 8Q0 0 -5 0','#fffdf0'),k)}
+  const tiles=new Map();
+  function layer(ctx,id,x,y,w,h,fn){
+    const d=ctx.getTransform().a;const key=id+d;
+    if(!tiles.has(key)){
+      const c=document.createElement('canvas');c.width=Math.ceil(w*d);c.height=Math.ceil(h*d);
+      g=c.getContext('2d');g.scale(d,d);g.lineJoin=g.lineCap='round';fn();tiles.set(key,c)
+    }
+    ctx.drawImage(tiles.get(key),x,y,w,h);g=ctx;
+  }
+  function leaf(x,y,k,a,c='#6fa535'){group(x,y,()=>{
+    path('M0 0Q-14 -12 0 -26Q13 -12 0 0',c,'#426832',1.1);
+    path('M0 0Q-11 -13 0 -25Z','#ffffff29');line(0,-1,0,-15,'#416536',.8)
+  },k,a)}
+  function plant(x,y,k=1,flower=false){
+    group(x,y,()=>{
+      oval(3,2,22,6,'#9d622936');
+      path('M-16 -24L-12 -3Q-10 2 10 0Q13 -1 13 -4L16 -24Z',grad(-21,22,'#c76938','#ef9852','#d87c40'),ink);
+      box(-18,-27,36,8,3,'#f9b86b',ink);line(-9,-16,-8,-7,'#ffe192',2);
+      for(let i=0;i<9;i++)leaf((i%3-1)*5,-26,.74+(i*7%5)/8,[-.96,.93,-.49,.38,.03,-1.24,1.3,-.59,.63][i],['#498456','#679d3f','#86bb46'][i%3]);
+      if(flower) for(const [u,v] of [[-13,-43],[1,-51],[13,-39],[-2,-35]]){for(let i=0;i<5;i++)oval(u+4*Math.sin(i*1.257),v+4*Math.cos(i*1.257),3.3,3.3,ivory);oval(u,v,3,3,'#ffad13')}
+    },k)
+  }
+  function valance(x,y,w,n,c1,c2,ht){
+    const dx=w/n;
+    box(x,y+5,w,ht,4,'#67351530');
+    for(let i=0;i<n;i++){
+      let xx=x+dx*i;
+      box(xx,y,dx+.25,ht,[0,0,dx*.33,dx*.33],i%2?c2:c1, '#724624',1.1);
+      box(xx+1,y,dx-2,ht-4,[0,0,dx*.35,dx*.35],'#ffffff26');
+    }
+  }
+  function basket(x,y,k=1){
+    group(x,y,()=>{
+      path('M-25 -24L-20 -2Q-19 0 -16 0H16Q19 0 20 -2L25 -24Z','#ee6543',ink,1.7);
+      for(let i=-16;i<=16;i+=8)box(i-1.8,-16,3.6,12,2,'#a53a28');
+      box(-27,-26,54,7,3,'#ff8056',ink);
+      line(-22,-23,22,-23,'#ffc383',1.5);
+      path('M-19 -24L-11 -39H11L19 -24',0,'#364d47',3)
+    },k)
+  }
+  function drawRoomBackground(ctx,W,H){
+    layer(ctx,'store',0,0,W,H,()=>{
+      box(0,0,W,H,0,'#edc998');
+      for(let i=0;i<10;i++)for(let j=-1;j<16;j++){
+        let x=j*57+12,y=i*45+102;
+        box(x,y,56.2,44.3,1.3,(i+j)%2?'#fff2d6':'#fae5bd');
+        line(x+2,y+1,x+54,y+1,'#ffffff77',1)
+      }
+      box(0,108,880,402,0,grad(108,402,'#b67e4138','#ffecbb00','#fff9da12','#b480401e'));
+      // 采光窗外的街景
+      box(0,0,W,129,0,grad(0,129,'#9edce5','#fcffdb','#daf1a3'));
+      for(let i=0;i<24;i++){
+        const x=i*43-12,y=54+Math.sin(i*6.89)*21;
+        oval(x,y+12,23,19,'#ffffec');oval(x+18,y+19,19,12,'#ffffec');
+        box(x,92-(i*7)%27,34,62,4,i%2?'#f2cb99':'#edd9a6');
+        for(let j=0;j<3;j++)box(x+j*10+4,97-(i*7)%27,6,9,2,'#a9c8be')
+      }
+      for(let i=0;i<46;i++){let x=20*i,y=94+Math.sin(i*1.91)*14;oval(x,y,24,22,'#b6d856');oval(x+5,y+10,24,25,'#80b957');oval(x-7,y+10,12,10,'#98c956')}
+      for(let x=0;x<880;x+=110){
+        path('M'+(x+42)+' 0l-39 110h19l40 -110zm28 0l-40 110h5l42 -110z','#ffffff49');
+        box(x-5,0,10,120,1,'#ffc97e','#90542e',2);line(x-1,3,x-1,115,ivory)
+      }
+      box(0,114,W,29,1,'#bc7c45',ink);
+      box(0,109,W,10,2,'#ffd493','#88552e');box(0,144,W,17,0,grad(144,17,'#a87c4555','#bb894100'));
+      for(let x of [0,235,490,724])path('M'+x+' 149l75 168h58l-68 -168zm77 0l70 168h12l-69 -168z','#ffffee52');
+      valance(-10,-10,900,29,'#288365','#fff3cf',35);
+      for(let x of [16,257,500,715,859]){
+        line(x,0,x,39,ink,2);box(x-5,34,10,10,3,'#aa6a32',ink);
+        oval(x,53,7,7,'#fffbd0','#ab7e47');path('M'+(x-15)+' 52q3 -13 15 -13t15 13Z','#ffb347',ink,1.7);
+        line(x-14,52,x+14,52,'#ffde83',2);
+        let lg=g.createRadialGradient(x,55,1,x,55,31);lg.addColorStop(0,'#fffccaaf');lg.addColorStop(1,'#fffbb100');oval(x,55,31,31,lg)
+      }
+      // 入门踏垫和提篮
+      shade(342,452,196,80,12);box(342,452,196,85,13,'#28745e','#315839',2);
+      for(let i=0;i<48;i++)line(346+i*4,461,346+i*4,520,'#429072',1.6);
+      box(349,459,182,74,9,0,'#a2cba0',1.5);
+      write('欢 迎 光 临',440,485,18,'#fff3c8');
+      for(let x of [375,505]){shine(x,485,1.1);shine(x+7,478,.5)}
+      for(let i=0;i<2;i++){
+        let x=48+i*61;
+        for(let n=0;n<4-i;n++)basket(x,508-8*n,.94)
+      }
+      plant(845,515,1.35,true);plant(794,524,.91);plant(12,370,1.12,true);
+      plant(705,199,.72,true);plant(257,191,.82);plant(21,183,.79);
+      for(let x of [284,594]){
+        for(let j=0;j<2;j++)path('M'+(x-10)+' '+(474+j*12)+'l10 -7 10 7',0,'#d5a567',4)
+      }
+      for(let x of [70,810])for(let i=0;i<3;i++)line(x+8*i,238,x+8*i+4,235,'#e7c18c',2)
+    })
+  }
+  function drawPottedPlant(ctx,x,y){layer(ctx,'pot'+x,x-40,y-85,80,100,()=>plant(40,85,1.23,x<400))}
+  function bottle(x,y,c,carton=false){
+    group(x,y,()=>{
+      if(carton){
+        path('M-8 0V-21L-5 -26H5L8 -21V0Z','#fffbed',ink,1.1);
+        box(-7.6,-18,15.2,12,1,c);box(-5,-27,10,3,1,c,ink,.9);
+        path('M5 -24v23h2v-20Z','#70624935');line(-7,-21,7,-21,c,1.6);
+        oval(-1,-12,4,3.5,'#fffce7');oval(-2,-13,1.5,1,c);
+      }else{
+        path('M-4 -21Q-4 -18 -6 -16V-2Q-5 1 5 0L6 -2V-16Q4 -18 4 -21Z',c,ink,1.15);
+        box(-4.5,-25,9,4,1.4,c,ink,1);
+        box(-5.6,-15,11.2,10,1,'#fffde6');oval(0,-10,3,3,c);line(-3,-19,-3,-4,'#ffffff95',1.5)
+      }
+    })
+  }
+  function bread(x,y,k=1,a=0){
+    group(x,y,()=>{
+      oval(0,-8,13,8,grad(-16,16,'#ffdf81','#ef9e36','#c86b23'),'#7f411f',1.2);
+      for(let i=-7;i<=5;i+=6){line(i,-13,i+3,-8,'#b56524',2.4);line(i+1,-13,i+4,-9,'#ffe391',1.8)}
+    },k,a)
+  }
+  function packet(x,y,c,t){
+    group(x,y,()=>{
+      path('M-10 -25H10L9 -17L10 -1H-10L-9 -16Z',c,ink,1.1);
+      line(-9,-22,9,-22,'#fff0bb',1);line(-8,-4,8,-4,'#ffe6a7',1);
+      oval(0,-13,7,6,'#fff0c7');write(t,0,-13,8,ink)
+    })
+  }
+  function price(x,y,n){
+    box(x-10,y,20,10,1.8,'#fffbdb','#ac6234',.9);write('¥'+n,x,y+5,8,'#993c19')
+  }
+  function rack(f){
+    let w=f.w,cold=f.id==='cooler',bak=f.id==='bakery';
+    const tone=cold?'#437388':'#86502f', slat=cold?'#d5f1f3':'#f9bd6e';
+    shade(-2,67,w+4,115);box(-2,67,w+4,115,7,cold?'#7db0bb':'#b8743d',ink,2);
+    box(0,65,w,108,6,slat,tone,1.6);
+    box(6,70,w-12,99,4,cold?'#afdfed':'#834426',tone);
+    for(let r=0;r<3;r++){
+      let y=98+r*32;
+      box(8,y-27,w-16,27,1,grad(y-27,28,...cold?['#6798b1','#d9fbfe']:['#753e26','#d79856']));
+      if(cold){
+        for(let i=0;i<10;i++){
+          const x=18+i*18;
+          if(!r)bottle(x,y,i<5?'#338acf':'#eaba4b',true);
+          else if(r===1)bottle(x,y,i<5?'#60bce7':'#ff8653');
+          else{box(x-7,y-17,14,17,3,ivory,ink,1);box(x-8,y-20,16,5,1,i<5?'#34b694':'#f3bd23',ink,1);box(x-6,y-11,12,6,1,i<5?'#75d7b5':'#fce16e')}
+        }
+      }else if(bak){
+        if(!r)for(let i=0;i<6;i++){
+          let x=21+i*29;
+          bread(x-2,y-7,.97,-.26);bread(x,y+1,.98,-.08);
+        }else if(r===1)for(let i=0;i<4;i++){
+          let x=14+i*42;
+          box(x,y-14,34,14,2,'#fcdf8f',ink,1.1);box(x,y-10,34,4,0,'#e9876a');
+          for(let j=0;j<5;j++)oval(x+4+6.5*j,y-15,4,4,ivory,'#b26b40',.7);
+          oval(x+18,y-20,4.5,5,'#ed5039',ink,1);leaf(x+18,y-23,.22,.7)
+        }else{
+          for(let i=0;i<2;i++){let x=12+i*49;for(let j=0;j<4;j++)oval(x+6+j*11,y-10,5.3,8,ivory,ink,1);
+            box(x,y-8,46,9,2,'#98ba70',ink,1);box(x+14,y-8,18,9,1,ivory)}
+          for(let j=0;j<4;j++)packet(118+j*17,y,'#ee7846','面')
+        }
+      }else if(r===0){
+        for(let i=0;i<9;i++)bottle(17+i*16.2,y,i<5?'#7abb39':'#ff9e19');
+      }else{
+        for(let i=0;i<7;i++)packet(19+i*21,y,['#ffbf2a','#f5744c','#82bd62','#f09430'][Math.floor(i/3)+r-1],'饼')
+      }
+      box(4,y,w-8,6,1,slat,tone,1.1);line(6,y+1,w-7,y+1,'#fff9c3');
+      let prices=cold?[[8,7],[2,4],[6,5]]:bak?[[10,10],[14,14],[12,7]]:[[5,7],[9,9],[9,9]];
+      prices[r].forEach((p,i)=>{if(p)price(w*(i?.75:.25),y-1,p);else box(w*(i?.75:.25)-9,y,18,5,1,ivory)})
+    }
+    for(let r=0;r<2;r++){
+      let ps=cold?[[8,7],[2,4]]:bak?[[10,10],[14,14]]:[[5,7],[9,9]];
+      ps[r].forEach((n,i)=>price(w*(i?.75:.25),97+r*32,n))
+    }
+    if(cold){
+      for(let x of [5,w/2]){
+        box(x,69,w/2-5,101,3,'#ccffff16',tone,2);
+        path('M'+(x+39)+' 70l-33 86v-32l21 -54zm8 0l-36 98h6l36 -98z','#ffffff66');
+        box(x+(x===5?w/2-16:5),106,6,28,3,ivory,tone)
+      }
+    }else{
+      for(let x of [0,w-7])box(x,67,7,104,2,'#e59b53',ink,1.2)
+    }
+    box(-4,60,w+8,10,4,slat,ink,1.8);line(0,62,w,62,'#fff5c4',2);
+  }
+  function produce(f){
+    let w=f.w;
+    shade(-2,313,w+4,99);
+    box(-1,311,w+2,101,5,'#a56437',ink,2);
+    for(let i=0;i<2;i++){
+      box(-2,381+i*14,w+4,13,3,grad(381+i*14,13,'#f8bd67','#c68442'),ink,1.2);
+      for(let j=0;j<4;j++)line(14+j*52,388+i*14,39+j*52,388+i*14,'#bf7031',1.1)
+    }
+    for(let n=0;n<5;n++){
+      let bw=w/(n<3?3:2),bx=(n<3?n:n-3)*bw;
+      group(bx,n<3?314:350,()=>{
+        box(0,0,bw,38,4,'#7e4426','#eaa153',4);
+        if(n<3){
+          for(let j=0;j<8;j++){
+            let x=10+j%4*17,y=j<4?7:21;
+            oval(x,y,9.8,9.4,n===0?'#f84a2e':n===1?'#9acc35':'#ff6428','#7d4025',1.4);
+            leaf(x,y-6,.33,j%2?.8:-.8);
+            if(n===2)leaf(x,y-6,.29,j%2?-.8:.8);
+            oval(x-4,y-3,2,1.7,'#fff8a8')
+          }
+        }else if(n===3){
+          for(let j=0;j<5;j++)group(8+19*j,9,()=>{
+            for(let i=0;i<3;i++)group(i*3,i*3,()=>path('M0 -5Q0 12 20 10Q4 24 -3 -2Z','#ffdf36','#98501d',1.1))
+          },1,-.33)
+        }else{
+          for(let j=0;j<3;j++)group(18+j*35,14,()=>{
+            oval(0,0,17,16,'#78b43e','#37552d',1.6);
+            for(let i=-2;i<=2;i++)path('M0 -15Q'+(i*13)+' 0 0 15',0,'#377344',2.8);
+            oval(-6,-8,4,2,'#d9f193',0,0,-.59)
+          })
+        }
+        box(0,30,bw,7,1,'#ffbf6c',ink,1.3);
+        group(bw*.5,28,()=>price(0,0,[9,16,8,6,15][n]),1.24)
+      })
+    }
+    for(let x of [0,w-6])box(x,272,6,120,2,'#f1b660',ink,1.4);
+    for(let i=0;i<3;i++)group((i+.5)*w/3,342,()=>price(0,0,[9,16,8][i]),1.24);
+    valance(-6,269,w+12,13,'#329564','#fff6cc',21);
+  }
+  function desk(f){
+    let w=f.w,y=f.y,h=f.h,isGuide=f.id==='service';
+    shade(-1,y,w+2,h);
+    box(0,y,w,h,7,isGuide?'#287764':'#a4492d',ink,2);
+    for(let j=0;j<w-10;j+=12)line(j+6,y+20,j+6,y+h-7,'#5e331f45',2);
+    box(0,y+h-6,w,7,3,'#ca8646',ink,1.6);
+    box(-5,y-3,w+10,26,6,'#d59149',ink,2);
+    box(-5,y-7,w+10,24,6,grad(y-7,24,'#ffdaa1','#ffbd6a'),ink,1.8);
+    line(1,y+14,w-1,y+14,'#ffe4a3',2.6);
+    if(isGuide){
+      box(7,y-8,22,17,3,ivory,ink);write('i',18,y,15,pine);
+      oval(w-15,y+6,11,3,ink);oval(w-15,y,8,6,'#ffc340',ink);box(w-18,y-9,6,4,2,'#ffcb44',ink)
+    }else{
+      box(5,y-3,102,16,5,'#364743',ink);
+      for(let i=0;i<10;i++)line(12+i*10,y,12+i*10,y+9,'#687366',2);
+      group(26,y+2,()=>{
+        path('M-10 -23V-29Q-10 -44 0 -44Q10 -44 10 -29V-23',0,ink,2);
+        box(-15,-30,31,33,2,'#f6cb85',ink);leaf(0,-5,.6,.62);leaf(0,-6,.49,-.71)
+      });
+      group(109,y+3,()=>{
+        box(-20,-7,40,11,3,'#c2cdbe',ink);box(-5,-23,10,16,2,'#767a6e',ink);
+        box(-23,-43,46,30,5,'#425452',ink,2);box(-19,-39,38,22,2,'#a8e8cb');write('¥',0,-28,17,pine)
+      });
+      group(w-30,y+5,()=>{box(-15,-11,30,13,3,ivory,ink);line(-9,-7,9,-7,'#f96a4f',2.3)})
+    }
+  }
+  const boardColor={cooler:'#277998',bakery:'#b45d26',snacks:'#c54d34',produce:'#27774b',service:'#1c6856',checkout:'#b54124'};
+  function sign(f,focus){
+    const desk=f.npcRole,mid=f.w/2,cy=desk?f.y+f.h/2+(f.id==='service'?7:5):f.id==='produce'?267:49;
+    let t=f.label,sz=desk?14:16,wide=t.length*sz+(desk?24:36);
+    group(mid,cy,()=>{
+      box(-wide/2,-12,wide,31,10,'#5f382a8c');
+      box(-wide/2,-15,wide,30,9,focus?'#ffe180':ivory,ink,1.8);
+      box(-wide/2+3,-12,wide-6,24,6,boardColor[f.id]);
+      write(t,0,0,sz);
+      if(!desk)for(let i of [-1,1])oval(i*(wide/2-10),0,2,2,'#ffe488')
+    })
+  }
+  function drawFixture(ctx,f,near,hint,tick){
+    const y=f.npcRole?f.y-(f.id==='checkout'?55:19):f.id==='produce'?246:29;
+    const h=f.y+f.h-y+13;
+    g=ctx;
+    if(near||hint){
+      ctx.save();ctx.shadowColor=hint?'#ff9f00':'#ffe263';ctx.shadowBlur=14;
+      box(f.x-7,y+1,f.w+14,h-5,12,'#ffce6522',hint?'#ffb319':'#fff8c3',4);ctx.restore()
+    }
+    layer(ctx,f.id,f.x-12,y,f.w+24,h,()=>group(12,-y,()=>{
+      if(f.npcRole)desk(f);else if(f.id==='produce')produce(f);else rack(f);
+      sign(f,false)
+    }));
+    if(near||hint)group(f.x,0,()=>sign(f,true));
+    if(hint){
+      let yy=f.y+f.h+20+Math.sin(tick*.1)*3;
+      group(f.x+f.w/2,yy,()=>path('M-12 6L0 -5L12 6L12 13L0 4L-12 13Z','#ffa322',ink,1.7))
+    }
+  }
+  // 人物的脚底为移动和遮挡坐标，头像与地图人物使用同一套造型
+  function person(role,tick,dir='down',step=0,count=0){
+    const me=role==='player',guide=role==='guide',back=dir==='up',skin='#ffd3a1',hair='#533023';
+    const dx=dir==='left'?-5:dir==='right'?5:0;
+    const shirt=me?'#ffb53f':guide?'#39a878':'#f47843';
+    for(let s of [-1,1])group(s*7,-5+step*s,()=>{
+      box(-5,-15,10,16,3,'#486271',hair,1.6);box(-6,-4,13,8,4,ivory,hair,1.7);line(-4,1,5,1,'#d58240',1.4)
+    });
+    group(0,-Math.abs(step)*.65,()=>{
+      for(let s of [-1,1]){
+        box(15*s-6,-29-s*step,12,18,6,me?shirt:ivory,hair,1.8);
+        oval(16*s,-13-s*step,5,5,skin,hair,1.6)
+      }
+      box(-14,-36,28,26,7,me?shirt:ivory,hair,2);
+      if(!me){box(-10,-33,20,21,3,shirt,hair,1.3);box(2,-24,7,4,1,ivory)}
+      else if(back){box(-11,-35,22,24,6,'#c7793a',hair,1.9);box(-8,-24,16,10,3,'#f8b755',hair)}
+      else{for(let x of [-10,10])line(x,-32,x,-17,'#a76329',3);box(-5,-23,10,6,2,ivory)}
+      group(0,-52+Math.sin(tick*.055)*.85,()=>{
+        if(guide){
+          oval(13,-19,13,12,hair,'#3a251c',2);oval(14,-24,7,3,'#865031');
+          box(4,-18,21,6,3,'#ffb637',hair)
+        }
+        oval(0,-2,24,23,hair,'#3d291c',2);
+        if(!back){
+          for(let i of [-1,1])oval(i*21,5,5,6,skin,ink,1.5);
+          group(dx*.55,0,()=>{
+            box(-21,-14,42,35,16,skin,hair,1.9);
+            path(guide?'M-21 1Q-23 -23 0 -21Q23 -21 21 0Q13 -1 5 -12Q-5 -1 -21 1':'M-21 -1Q-22 -23 0 -20Q23 -19 21 -1L15 -7L7 -4L9 -9L-6 -4L-4 -9Z',hair,hair,1);
+            if(!me){oval(-9,-14,6,2.6,'#875438',0,0,-.46);oval(-1,-16,2,1.5,'#99653a')}
+            group(dx*.53,0,()=>{
+              for(let s of [-1,1]){
+                oval(14*s,10,4.6,2.6,'#fa9477');
+                if(!me&&!guide)oval(9*s,5,7,7,'#fff9d931',hair,1.8);
+                if(tick%226>218)line(s*8-2,5,s*8+2,5,hair,2);
+                else{oval(s*8,5,2.35,3.45,'#3b231b');oval(s*8-.6,3.6,.88,.9,'white')}
+              }
+              if(!me&&!guide)line(-2,4,2,4,hair,1.6);
+              path('M-3 11Q0 15 3 11',0,hair,1.7)
+            })
+          })
+        }
+        if(me){
+          path('M-23 -10Q-22 -30 0 -30Q22 -30 23 -10Z','#2c9671',hair,2);
+          path('M-19 -12Q-17 -28 1 -28Q-10 -23 -9 -12Z','#55bb89');
+          box(-5,-32,10,5,2.5,'#ffcb47',hair,1.3);
+          path('M-27 -6L-22 -12Q0 -17 22 -12L27 -6Q28 -3 23 -3Q0 -7 -23 -3Q-28 -3 -27 -6Z','#6ec99b',hair,1.9);
+          oval(0,-17,6,6,'#fff3c6','#396547');leaf(0,-13,.27,.5)
+        }
+      });
+      if(me){basket(24,-1,.49);if(count){oval(36,-17,8.5,8.5,'#e65529',ivory);write(count,36,-17,10)}}
+    })
+  }
+  function drawCharacter(ctx,ch,tick){
+    g=ctx;
+    const me=ch.role==='player';
+    group(ch.x,ch.y,()=>{
+      oval(1,2,25,7,'#85552536');
+      if(me){oval(0,1,30,10,'#ffffff26','#fffdf1',2.2);oval(0,1,27,8,0,'#47ac81',1.8)}
+      person(ch.role,tick,ch.dir,ch.moving?Math.sin(ch.walkFrame)*3.3:0,ch.basketCount);
+      if(me&&!ch.moving&&ch.y>128)group(0,-102+Math.sin(tick*.06)*3,()=>{
+        path('M-10 -3Q-12 -6 -8 -6H8Q12 -6 10 -3L2 6Q0 9 -2 6Z','#ff8730','#fffef1',2.2)
+      })
+    },me?1.07:1)
+  }
+  function drawNPCBadge(ctx,x,y,name,near,tick){
+    g=ctx;
+    group(x+36,y-69+Math.sin(tick*.065)*1.6,()=>{
+      path('M-13 4Q-20 -15 0 -15Q15 -15 15 -2Q15 13 -5 11L-15 15L-12 6Z',near?'#ffdd69':'#fffff4',ink,1.6);
+      write(name==='林姐'?'?':'¥',0,-1,18,name==='林姐'?pine:'#cf582a')
+    })
+  }
+  function portrait(role){
+    const c=document.createElement('canvas');c.width=c.height=180;
+    g=c.getContext('2d');g.scale(2.65,2.65);g.lineJoin=g.lineCap='round';
+    group(34,88,()=>person(role,0));return c
+  }
+  function drawNavigationPath(ctx, path, tick) {
+    if (!path || path.length === 0) return;
+    ctx.save();
+    ctx.fillStyle = "rgba(120, 184, 160, 0.55)";
+    for (let i = 0; i < path.length - 1; i++) {
+      ctx.beginPath();
+      ctx.arc(path[i].x, path[i].y, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const last = path[path.length - 1];
+    const r = 7 + Math.sin(tick * 0.18) * 2.5;
+    ctx.strokeStyle = PALETTE.mintDark;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(last.x, last.y, r, r * 0.55, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  return {
+    PALETTE,
+    UI_ICONS,
+    portrait,
+    getProductSVG,
+    drawRoomBackground,
+    drawPottedPlant,
+    drawFixture,
+    drawCharacter,
+    drawNavigationPath,
+    drawNPCBadge
+  };
+})();
+
+  </script>
+  <script>
+/**
+ * game.js
+ * 邻里生鲜超市 · 2.5D 移动碰撞、A*自动寻路、NPC情境对话与初级汉语词汇教学逻辑
+ */
+
+(() => {
+  const WORLD_W = 880;
+  const WORLD_H = 520;
+  const WALL_TOP = 94;
+  const GRID_SIZE = 16;
+
+  // ====== 1. 商品数据库（18款独立包装商品，含近义/字形/量词/比价教学干扰项） ======
+  const PRODUCTS = {
+    milk: {
+      id: "milk", zh: "纯牛奶", py: "chún niúnǎi", en: "Pure Milk",
+      price: 8, mw: "盒", mwPy: "hé", mwEn: "carton", spec: "250ml",
+      cat: "drink", shelf: "cooler"
+    },
+    soymilk: {
+      id: "soymilk", zh: "豆奶", py: "dòunǎi", en: "Soy Milk",
+      price: 7, mw: "盒", mwPy: "hé", mwEn: "carton", spec: "250ml",
+      cat: "drink", shelf: "cooler"
+    },
+    yogurt: {
+      id: "yogurt", zh: "酸奶", py: "suānnǎi", en: "Yogurt",
+      price: 6, mw: "杯", mwPy: "bēi", mwEn: "cup", spec: "180g",
+      cat: "drink", shelf: "cooler"
+    },
+    water_bottle: {
+      id: "water_bottle", zh: "矿泉水", py: "kuàngquánshuǐ", en: "Mineral Water",
+      price: 2, mw: "瓶", mwPy: "píng", mwEn: "bottle", spec: "550ml",
+      cat: "drink", shelf: "cooler"
+    },
+    soda_bottle: {
+      id: "soda_bottle", zh: "苏打水", py: "sūdǎshuǐ", en: "Soda Water",
+      price: 4, mw: "瓶", mwPy: "píng", mwEn: "bottle", spec: "500ml",
+      cat: "drink", shelf: "cooler"
+    },
+    lemon_cup: {
+      id: "lemon_cup", zh: "柠檬水", py: "níngméngshuǐ", en: "Lemonade",
+      price: 5, mw: "杯", mwPy: "bēi", mwEn: "cup", spec: "400ml",
+      cat: "drink", shelf: "cooler"
+    },
+    apple_red: {
+      id: "apple_red", zh: "红苹果", py: "hóng píngguǒ", en: "Red Apples",
+      price: 9, mw: "袋", mwPy: "dài", mwEn: "bag", spec: "500g",
+      cat: "fruit", shelf: "produce"
+    },
+    apple_green: {
+      id: "apple_green", zh: "青苹果", py: "qīng píngguǒ", en: "Green Apples",
+      price: 16, mw: "袋", mwPy: "dài", mwEn: "bag", spec: "500g",
+      cat: "fruit", shelf: "produce"
+    },
+    tomato: {
+      id: "tomato", zh: "西红柿", py: "xīhóngshì", en: "Tomatoes",
+      price: 8, mw: "袋", mwPy: "dài", mwEn: "bag", spec: "500g",
+      cat: "fruit", shelf: "produce"
+    },
+    banana: {
+      id: "banana", zh: "香蕉", py: "xiāngjiāo", en: "Bananas",
+      price: 6, mw: "把", mwPy: "bǎ", mwEn: "bunch", spec: "600g",
+      cat: "fruit", shelf: "produce"
+    },
+    watermelon: {
+      id: "watermelon", zh: "西瓜", py: "xīguā", en: "Watermelon",
+      price: 15, mw: "个", mwPy: "gè", mwEn: "whole", spec: "约2.5kg",
+      cat: "fruit", shelf: "produce"
+    },
+    bread: {
+      id: "bread", zh: "面包", py: "miànbāo", en: "Bread",
+      price: 10, mw: "袋", mwPy: "dài", mwEn: "bag", spec: "320g",
+      cat: "staple", shelf: "bakery"
+    },
+    cake: {
+      id: "cake", zh: "蛋糕", py: "dàngāo", en: "Cake",
+      price: 14, mw: "盒", mwPy: "hé", mwEn: "box", spec: "240g",
+      cat: "staple", shelf: "bakery"
+    },
+    eggs: {
+      id: "eggs", zh: "鲜鸡蛋", py: "xiān jīdàn", en: "Fresh Eggs",
+      price: 12, mw: "盒", mwPy: "hé", mwEn: "box", spec: "8枚装",
+      cat: "staple", shelf: "bakery"
+    },
+    noodles: {
+      id: "noodles", zh: "鸡蛋面", py: "jīdànmiàn", en: "Egg Noodles",
+      price: 7, mw: "包", mwPy: "bāo", mwEn: "pack", spec: "400g",
+      cat: "staple", shelf: "bakery"
+    },
+    greentea: {
+      id: "greentea", zh: "绿茶", py: "lǜchá", en: "Green Tea",
+      price: 5, mw: "瓶", mwPy: "píng", mwEn: "bottle", spec: "500ml",
+      cat: "drink", shelf: "snacks"
+    },
+    juice: {
+      id: "juice", zh: "橙汁", py: "chéngzhī", en: "Orange Juice",
+      price: 7, mw: "盒", mwPy: "hé", mwEn: "carton", spec: "300ml",
+      cat: "drink", shelf: "snacks"
+    },
+    biscuit: {
+      id: "biscuit", zh: "饼干", py: "bǐnggān", en: "Biscuits",
+      price: 9, mw: "盒", mwPy: "hé", mwEn: "box", spec: "200g",
+      cat: "snack", shelf: "snacks"
+    }
+  };
+
+  // ====== 2. 超市 2.5D 真实结构货架、NPC与碰撞体积配置 ======
+  const FIXTURES = [
+    {
+      id: "cooler",
+      kind: "cooler",
+      label: "冷藏饮品柜",
+      py: "Lěngcáng yǐnpǐn guì",
+      en: "Refrigerated Drinks Cooler",
+      directionZh: "超市左后方（西北角）的【冷藏饮品柜】",
+      x: 42, y: 102, w: 198, h: 76,
+      items: ["milk", "soymilk", "yogurt", "water_bottle", "soda_bottle", "lemon_cup"]
+    },
+    {
+      id: "bakery",
+      kind: "shelf",
+      label: "烘焙与主食架",
+      py: "Hōngbèi yǔ zhǔshí jià",
+      en: "Bakery & Staples Shelf",
+      directionZh: "超市正后方（北边中间）的【烘焙与主食架】",
+      x: 292, y: 102, w: 186, h: 76,
+      items: ["bread", "cake", "eggs", "noodles"]
+    },
+    {
+      id: "snacks",
+      kind: "shelf",
+      label: "茶饮与零食架",
+      py: "Cháyǐn yǔ língshí jià",
+      en: "Tea & Snacks Shelf",
+      directionZh: "超市右后方（东北侧）的【茶饮与零食架】",
+      x: 526, y: 102, w: 164, h: 76,
+      items: ["greentea", "juice", "biscuit"]
+    },
+    {
+      id: "service",
+      kind: "service",
+      label: "导购问询台",
+      py: "Dǎogòu wènxún tái",
+      en: "Shop Guide Desk",
+      directionZh: "超市右侧（东边）的【导购问询台】",
+      x: 736, y: 164, w: 106, h: 56,
+      npcRole: "guide"
+    },
+    {
+      id: "produce",
+      kind: "produce",
+      label: "果蔬生鲜木筐",
+      py: "Guǒshū shēngxiān mùkuāng",
+      en: "Fresh Produce Crates",
+      directionZh: "超市左前方（西南侧）的【果蔬生鲜木筐】",
+      x: 58, y: 318, w: 214, h: 92,
+      items: ["apple_red", "apple_green", "tomato", "banana", "watermelon"]
+    },
+    {
+      id: "checkout",
+      kind: "checkout",
+      label: "收银结账台",
+      py: "Shōuyín jiézhàng tái",
+      en: "Checkout Counter",
+      directionZh: "超市右前方（东南角）的【收银结账台】",
+      x: 598, y: 344, w: 210, h: 72,
+      npcRole: "checkout"
+    }
+  ];
+
+  const PLANTS = [
+    { x: 24, y: 246, r: 14 },
+    { x: 854, y: 286, r: 14 }
+  ];
+
+  const NPCS = [
+    { id: "guide", name: "导购员 · 林姐", shortName: "林姐", role: "guide", x: 789, y: 171, dir: "down", fixtureId: "service" },
+    { id: "cashier", name: "收银员 · 老陈", shortName: "老陈", role: "cashier", x: 761, y: 350, dir: "down", fixtureId: "checkout" }
+  ];
+
+  // ====== 3. 五阶递进汉语教学关卡 + 自由购物模式 ======
+  const LEVELS = [
+    {
+      id: "lv1",
+      selectTitle: "第一关 · 基础认词（早餐采购）",
+      missionZh: "请买一盒纯牛奶和一袋面包，再去收银台结账。",
+      missionPy: "Qǐng mǎi yì hé chún niúnǎi hé yí dài miànbāo, zài qù shōuyíntái jiézhàng.",
+      missionEn: "Buy one carton of pure milk and one bag of bread, then pay at the checkout.",
+      audioText: "请买一盒纯牛奶，和一袋面包，再去收银台结账。",
+      budget: 25,
+      type: "exact",
+      targets: { milk: 1, bread: 1 },
+      checklist: [
+        { item: "milk", qty: 1, zh: "一盒纯牛奶", py: "yì hé chún niúnǎi", en: "1 carton of pure milk" },
+        { item: "bread", qty: 1, zh: "一袋面包", py: "yí dài miànbāo", en: "1 bag of bread" }
+      ],
+      targetShelves: ["cooler", "bakery"],
+      distractorFeedback: {
+        soymilk: {
+          zh: "林姐提醒：你拿的是【豆奶】（黄豆做的），任务要买的是蓝色包装的【纯牛奶】哦！可在右侧点“放回”。",
+          py: "Nǐ ná de shì dòunǎi, rènwu yào mǎi de shì chún niúnǎi o!",
+          en: "You picked Soy Milk; the task asks for Pure Milk. Click 'Put back' in the cart to swap."
+        },
+        cake: {
+          zh: "林姐提醒：这是甜点【蛋糕】（一盒），早餐主食【面包】（一袋）在它旁边哦！",
+          py: "Zhè shì dàngāo, miànbāo zài tā pángbiān o!",
+          en: "This is Cake (a box); Bread (a bag) is right next to it."
+        }
+      },
+      guideFaq: [
+        {
+          qZh: "请问纯牛奶在哪儿？",
+          aZh: "纯牛奶在超市左后方的【冷藏饮品柜】里，注意别错拿成旁边的豆奶啦。",
+          aPy: "Chún niúnǎi zài chāoshì zuǒhòufāng de lěngcáng yǐnpǐn guì lǐ.",
+          aEn: "Pure milk is in the Refrigerated Cooler at the back-left. Don't confuse it with soy milk!"
+        },
+        {
+          qZh: "面包和蛋糕怎么区分？",
+          aZh: "“面包”通常论袋卖（一袋十块），“蛋糕”上面有草莓和奶油（一盒十四块）。",
+          aPy: "Miànbāo lùn dài mài, dàngāo shàngmiàn yǒu cǎoméi hé nǎiyóu.",
+          aEn: "Bread is sold by the bag (¥10); Cake has cream and strawberry on top (¥14/box)."
+        }
+      ],
+      reviewAdvice: "重点区分同货架近义词：【纯牛奶】与【豆奶】、【面包】与【蛋糕】。观察包装上的汉字词根（“牛” vs “豆”），能帮助你在真实超市快速认读。"
+    },
+    {
+      id: "lv2",
+      selectTitle: "第二关 · 数量与量词（瓶 vs 杯）",
+      missionZh: "口渴了！请买两瓶矿泉水和一杯酸奶。",
+      missionPy: "Kǒukě le! Qǐng mǎi liǎng píng kuàngquánshuǐ hé yì bēi suānnǎi.",
+      missionEn: "Thirsty! Please buy two bottles of mineral water and one cup of yogurt.",
+      audioText: "口渴了！请买两瓶矿泉水，和一杯酸奶。",
+      budget: 15,
+      type: "exact",
+      targets: { water_bottle: 2, yogurt: 1 },
+      checklist: [
+        { item: "water_bottle", qty: 2, zh: "两瓶矿泉水", py: "liǎng píng kuàngquánshuǐ", en: "2 bottles of mineral water" },
+        { item: "yogurt", qty: 1, zh: "一杯酸奶", py: "yì bēi suānnǎi", en: "1 cup of yogurt" }
+      ],
+      targetShelves: ["cooler"],
+      distractorFeedback: {
+        soda_bottle: {
+          zh: "林姐提醒：虽然量词都是“瓶”，但橙色标签的是带气【苏打水】，不是绿色标签的【矿泉水】哦！",
+          py: "Zhè shì sūdǎshuǐ, bú shì kuàngquánshuǐ o!",
+          en: "Although both use 'bottle (píng)', this is Soda Water, not Mineral Water."
+        },
+        lemon_cup: {
+          zh: "林姐提醒：注意量词！【柠檬水】带吸管，是“一杯(bēi)”；我们要买的是“两瓶(píng)”矿泉水。",
+          py: "Níngméngshuǐ shì yì bēi, wǒmen yào mǎi liǎng píng kuàngquánshuǐ.",
+          en: "Watch the measure word! Lemonade is 'a cup (bēi)'; we need two 'bottles (píng)' of mineral water."
+        }
+      },
+      guideFaq: [
+        {
+          qZh: "量词“瓶”和“杯”有什么区别？",
+          aZh: "有拧盖、细高瓶身的饮料用“瓶”(píng)，比如矿泉水；矮口带盖或插吸管的用“杯”(bēi)，比如酸奶。",
+          aPy: "Yǒu nǐnggài de yòng 'píng'; ǎikǒu de yòng 'bēi'.",
+          aEn: "'Píng' (bottle) is for screw-cap bottles; 'bēi' (cup) is for wide-mouth cups like yogurt."
+        },
+        {
+          qZh: "怎么买“两瓶”同样的商品？",
+          aZh: "在货架点两次“选购”，或者在右边购物车里点击“+”号把数量改成 2 就可以啦！",
+          aPy: "Zài gòuwùchē lǐ diǎnjī jiāhào bǎ shùliàng gǎichéng èr.",
+          aEn: "Click '+ Select' twice on the shelf, or press '+' in the shopping cart to set quantity to 2."
+        }
+      ],
+      reviewAdvice: "汉语表达数量2搭配量词时读作“两”（两瓶矿泉水，不说“二瓶”）。同时牢记容器量词搭配：一【瓶】矿泉水、一【杯】酸奶、一【盒】纯牛奶。"
+    },
+    {
+      id: "lv3",
+      selectTitle: "第三关 · 方位与比价（便宜 vs 贵）",
+      missionZh: "去左前方的果蔬筐买一袋更便宜的苹果，再去中间货架买一盒鲜鸡蛋。",
+      missionPy: "Qù zuǒqiánfāng de guǒshūkuāng mǎi yí dài gèng piányi de píngguǒ, zài qù zhōngjiān huòjià mǎi yì hé xiān jīdàn.",
+      missionEn: "Go to the front-left produce crates for a bag of the cheaper apples, then the middle shelf for a box of fresh eggs.",
+      audioText: "去左前方的果蔬筐，买一袋更便宜的苹果；再去北边中间货架，买一盒鲜鸡蛋。",
+      budget: 24,
+      type: "exact",
+      targets: { apple_red: 1, eggs: 1 },
+      checklist: [
+        { item: "apple_red", qty: 1, zh: "更便宜的那袋苹果 (500g)", py: "gèng piányi de nà dài píngguǒ", en: "1 bag of the cheaper apples" },
+        { item: "eggs", qty: 1, zh: "一盒鲜鸡蛋", py: "yì hé xiān jīdàn", en: "1 box of fresh eggs" }
+      ],
+      targetShelves: ["produce", "bakery"],
+      distractorFeedback: {
+        apple_green: {
+          zh: "林姐提醒：【青苹果】一袋 16 块，比较“贵”(guì)；旁边的【红苹果】一袋只要 9 块，更“便宜”(piányi)！",
+          py: "Qīng píngguǒ shíliù kuài bǐjiào guì; hóng píngguǒ jiǔ kuài gèng piányi!",
+          en: "Green apples cost ¥16 (expensive / guì); Red apples are ¥9 (cheaper / piányi)!"
+        },
+        tomato: {
+          zh: "林姐提醒：虽然它一袋 8 块也很便宜、而且是红色的，但这是蔬菜【西红柿】，不是【苹果】哦！",
+          py: "Zhè shì xīhóngshì, bú shì píngguǒ o!",
+          en: "Although ¥8 and red, those are Tomatoes (xīhóngshì), not Apples!"
+        },
+        noodles: {
+          zh: "林姐提醒：仔细看最后一个字！【鸡蛋面】是用鸡蛋做的面条（一包），【鲜鸡蛋】才是盒装鸡蛋。",
+          py: "Jīdànmiàn shì miàntiáo, xiān jīdàn cái shì jīdàn.",
+          en: "'Egg Noodles (jīdànmiàn)' are noodles; 'Fresh Eggs (xiān jīdàn)' are actual eggs!"
+        }
+      },
+      guideFaq: [
+        {
+          qZh: "“便宜”是什么意思？",
+          aZh: "“便宜”(piányi)就是价格低、花钱少；反义词是“贵”(guì)。你可以对比一下红苹果和青苹果的价签！",
+          aPy: "Piányi jiùshì jiàgé dī; fǎnyìcí shì guì.",
+          aEn: "'Piányi' means cheaper / lower price; its opposite is 'guì' (expensive). Compare the two apple tags!"
+        },
+        {
+          qZh: "“鲜鸡蛋”和“鸡蛋面”怎么区分？",
+          aZh: "汉语复合词中心语在后面：“鸡蛋面”的核心是“面”（面条），“鲜鸡蛋”的核心才是“鸡蛋”！",
+          aPy: "Jīdànmiàn de héxīn shì miàn, xiān jīdàn cái shì jīdàn.",
+          aEn: "In Chinese compounds, the head noun comes last: 'jīdàn-miàn' is noodles, 'xiān-jīdàn' is fresh eggs."
+        }
+      ],
+      reviewAdvice: "掌握核心购物形容词【便宜】(piányi) 与【贵】(guì)，并注意汉语偏正复合词的中心词在词尾（如“鸡蛋面”是面，“苹果汁”是汁）。"
+    },
+    {
+      id: "lv4",
+      selectTitle: "第四关 · 听音改单（退换纠错）",
+      missionZh: "室友打来电话改主意了：“我不要豆奶和香蕉了，请退掉它们，换成一盒纯牛奶和一个西瓜，面包留着！”",
+      missionPy: "Wǒ bú yào dòunǎi hé xiāngjiāo le, qǐng huànchéng yì hé chún niúnǎi hé yí gè xīguā, miànbāo liúzhe!",
+      missionEn: "Roommate called: 'No soy milk or bananas—put them back and swap for 1 carton of pure milk and 1 watermelon; keep the bread!'",
+      audioText: "我不要豆奶和香蕉了！请把它们放回去，换成一盒纯牛奶，和一个西瓜，面包留着。",
+      budget: 35,
+      type: "exact",
+      initialCart: { soymilk: 1, banana: 1, bread: 1 },
+      targets: { milk: 1, watermelon: 1, bread: 1 },
+      checklist: [
+        { item: "bread", qty: 1, zh: "保留：一袋面包", py: "bǎoliú: yí dài miànbāo", en: "Keep: 1 bag of bread" },
+        { item: "milk", qty: 1, zh: "换成：一盒纯牛奶（退掉豆奶）", py: "huànchéng: yì hé chún niúnǎi", en: "Swap in: 1 carton of pure milk (remove soy milk)" },
+        { item: "watermelon", qty: 1, zh: "换成：一个西瓜（退掉香蕉）", py: "huànchéng: yí gè xīguā", en: "Swap in: 1 watermelon (remove bananas)" }
+      ],
+      targetShelves: ["cooler", "produce"],
+      distractorFeedback: {},
+      guideFaq: [
+        {
+          qZh: "怎么把不要的商品退掉？",
+          aZh: "看看画面右侧的【购物车】，点击豆奶和香蕉旁边的红色“放回”按钮，就能把它们放回原位啦！",
+          aPy: "Diǎnjī gòuwùchē lǐ de 'fànghuí' ànniǔ jiù kěyǐ le.",
+          aEn: "In the Shopping Cart on the right, click '放回 (Put back)' next to soy milk and bananas."
+        },
+        {
+          qZh: "西瓜在哪个货架？",
+          aZh: "大西瓜在左前方的【果蔬生鲜木筐】里，量词用“一个西瓜”(yí gè xīguā)。",
+          aPy: "Xīguā zài zuǒqiánfāng de guǒshū mùkuāng lǐ.",
+          aEn: "Watermelon is in the front-left Fresh Produce Crates, using the measure word 'gè'."
+        }
+      ],
+      reviewAdvice: "学会听辨否定与更正表达：“不要……，换成……，……留着”（No..., swap for..., keep...），这是真实生活点餐与购物最常用的口语句式。"
+    },
+    {
+      id: "lv5",
+      selectTitle: "第五关 · 周末野餐（预算开放任务）",
+      missionZh: "周末去公园野餐！预算 28 元以内，请自由选购：至少 1 件饮品、1 件水果、1 件主食或零食。",
+      missionPy: "Yùsuàn èrshíbā yuán yǐnèi, zìyóu xuǎngòu: zhìshǎo yí jiàn yǐnpǐn, yí jiàn shuǐguǒ, yí jiàn zhǔshí huò língshí.",
+      missionEn: "Weekend picnic! Within ¥28 total, freely choose at least 1 drink, 1 fruit, and 1 bakery staple or snack.",
+      audioText: "周末去公园野餐！预算二十八块钱以内，请自由选购：至少一件饮品、一件水果、和一件主食或零食。",
+      budget: 28,
+      type: "picnic",
+      checklist: [
+        { cat: "drink", zh: "至少 1 件饮品（牛奶/水/茶/果汁等）", py: "zhìshǎo yí jiàn yǐnpǐn", en: "At least 1 drink" },
+        { cat: "fruit", zh: "至少 1 件果蔬生鲜（苹果/香蕉/西瓜等）", py: "zhìshǎo yí jiàn shuǐguǒ", en: "At least 1 fruit/produce" },
+        { cat: "staple_or_snack", zh: "至少 1 件烘焙主食或饼干零食", py: "zhìshǎo yí jiàn zhǔshí huò língshí", en: "At least 1 bakery item or snack" }
+      ],
+      targetShelves: ["cooler", "produce", "bakery", "snacks"],
+      distractorFeedback: {},
+      guideFaq: [
+        {
+          qZh: "野餐怎么搭配不会超预算？",
+          aZh: "比如一瓶绿茶(5块) + 一把香蕉(6块) + 一袋面包(10块) = 21块，既丰盛又在 28 块预算内！",
+          aPy: "Yì píng lǜchá, yì bǎ xiāngjiāo, yí dài miànbāo, yígòng èrshíyī kuài!",
+          aEn: "For example: Green Tea (¥5) + Bananas (¥6) + Bread (¥10) = ¥21, tasty and well under ¥28!"
+        }
+      ],
+      reviewAdvice: "恭喜完成综合预算任务！你已经能结合品类词汇、价格计算与礼貌结账对话，在全中文超市环境中独立完成采购。"
+    },
+    {
+      id: "sandbox",
+      selectTitle: "自由探索模式（无限制随心逛）",
+      missionZh: "自由探索超市！点击任意货架听发音学词汇，选好喜欢的商品后找老陈结账即可。",
+      missionPy: "Zìyóu tànsuǒ chāoshì! Xuǎnhǎo xǐhuan de shāngpǐn hòu zhǎo Lǎo Chén jiézhàng jí kě.",
+      missionEn: "Free exploration! Listen to any product pronunciation and check out with Uncle Chen whenever ready.",
+      audioText: "欢迎来到自由探索模式，选好喜欢的商品后，去收银台找老陈结账吧！",
+      budget: 99,
+      type: "sandbox",
+      checklist: [
+        { cat: "any", zh: "自由挑选至少 1 件喜欢的商品去收银台结账", py: "zìyóu tiāoxuǎn shāngpǐn jiézhàng", en: "Pick any item(s) you like and check out" }
+      ],
+      targetShelves: [],
+      distractorFeedback: {},
+      guideFaq: [
+        {
+          qZh: "超市里有哪些区域？",
+          aZh: "左后方是冷藏饮品柜，正后方是烘焙主食，右后方是茶饮零食，左前方是果蔬木筐，右前方是收银台！",
+          aPy: "Zuǒhòufāng shì lěngcángguì, zuǒqiánfāng shì guǒshūkuāng, yòuqiánfāng shì shōuyíntái!",
+          aEn: "Back-left: Cooler; Back-center: Bakery; Back-right: Tea/Snacks; Front-left: Produce; Front-right: Checkout!"
+        }
+      ],
+      reviewAdvice: "自由模式下尝试关闭拼音与翻译，挑战只凭语音与汉字包装认读整座超市的 18 种商品吧！"
+    }
+  ];
+
+  // ====== 4. 全局游戏运行时状态 ======
+  const state = {
+    levelIndex: 0,
+    showPinyin: false,
+    showEn: false,
+    locationHintActive: false,
+    cart: {}, // { productId: count }
+    roundErrors: [], // 记录本轮选错或结账纠错详情
+    learnedIds: new Set(),
+    activeShelfId: null,
+    nearTarget: null, // 当前靠近的可交互对象
+    tick: 0,
+    keys: {},
+    player: {
+      x: 440,
+      y: 468,
+      r: 13,
+      speed: 3.4,
+      dir: "up",
+      moving: false,
+      walkFrame: 0,
+      role: "player",
+      path: [],
+      pendingFixtureId: null
+    },
+    currentDialogue: {
+      role: "guide",
+      name: "导购员 · 林姐",
+      zh: "",
+      py: "",
+      en: ""
+    }
+  };
+
+  // ====== 5. DOM 引用缓存 ======
+  const dom = {};
+  function cacheDom() {
+    [
+      "gameApp", "levelSelect", "btnTeacherOpen", "missionZh", "missionPy", "missionEn",
+      "btnReplayAudio", "btnSlowAudio", "btnTogglePinyin", "btnToggleEn", "btnLocationHint",
+      "directionalBanner", "directionalBannerText", "gameCanvas", "shelfDrawer",
+      "shelfTitleZh", "shelfTitlePy", "shelfTitleEn", "btnCloseShelf", "shelfProductsGrid",
+      "budgetPill", "budgetText", "checklistBody", "cartCard", "cartCountBadge",
+      "btnResetCart", "cartList", "cartTotalAmount", "btnGoCheckout",
+      "speakerPortrait", "speakerNameTag", "btnDialogueSpeak", "proximityPill",
+      "dialogueZh", "dialoguePy", "dialogueEn", "dialogueChoices",
+      "settlementModal", "btnCloseSettlement", "receiptScanStatus", "receiptPaidAmount",
+      "settlementVocabGrid", "settlementErrorList", "settlementAdviceBox",
+      "btnRetryLevel", "btnNextLevel",
+      "teacherModal", "btnCloseTeacher", "customTitleInput", "customZhInput",
+      "customPyInput", "customEnInput", "customBudgetInput", "customTargetsInput",
+      "btnExportLevels", "btnSaveCustomLevel"
+    ].forEach((id) => {
+      dom[id] = document.getElementById(id);
+    });
+  }
+
+  function currentLevel() {
+    return LEVELS[state.levelIndex] || LEVELS[0];
+  }
+
+  // ====== 6. 中文语音合成 (Web Speech API, 支持正常与慢速教学朗读) ======
+  function speakChinese(text, rate = 0.95) {
+    const warn=()=>{const msg=document.getElementById("voiceAlert");msg.hidden=false;clearTimeout(state.audioTimer);state.audioTimer=setTimeout(()=>msg.hidden=true,3500)};
+    if(!text)return;
+    if(!("speechSynthesis" in window))return warn();
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.onerror=e=>{if(!["canceled","interrupted"].includes(e.error))warn()};
+      utter.lang = "zh-CN";
+      utter.rate = rate;
+      utter.pitch = 1.02;
+      const voices = window.speechSynthesis.getVoices();
+      const zhVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes("zh"));
+      if (zhVoice) utter.voice = zhVoice;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {
+      warn()
+    }
+  }
+
+  // ====== 7. 碰撞检测与 2.5D 网格 A* 自动寻路 ======
+  function circleRectCollide(cx, cy, cr, rx, ry, rw, rh) {
+    const closestX = Math.max(rx, Math.min(cx, rx + rw));
+    const closestY = Math.max(ry, Math.min(cy, ry + rh));
+    const dx = cx - closestX;
+    const dy = cy - closestY;
+    return dx * dx + dy * dy < cr * cr;
+  }
+
+  function canStandAt(nx, ny, pad = 0) {
+    const r = state.player.r + pad;
+    if (nx < 20 + r || nx > WORLD_W - 20 - r) return false;
+    if (ny < WALL_TOP + r || ny > WORLD_H - 14 - r) return false;
+
+    for (const f of FIXTURES) {
+      if (circleRectCollide(nx, ny, r, f.x, f.y, f.w, f.h)) {
+        return false;
+      }
+    }
+    for (const p of PLANTS) {
+      const dx = nx - p.x;
+      const dy = ny - p.y;
+      if (dx * dx + dy * dy < (r + p.r - 2) * (r + p.r - 2)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function findPathAStar(sx, sy, gx, gy) {
+    const cols = Math.floor(WORLD_W / GRID_SIZE);
+    const rows = Math.floor(WORLD_H / GRID_SIZE);
+    const toCell = (x, y) => ({
+      c: Math.max(1, Math.min(cols - 2, Math.floor(x / GRID_SIZE))),
+      r: Math.max(6, Math.min(rows - 2, Math.floor(y / GRID_SIZE)))
+    });
+    const toWorld = (c, r) => ({
+      x: c * GRID_SIZE + GRID_SIZE / 2,
+      y: r * GRID_SIZE + GRID_SIZE / 2
+    });
+
+    const start = toCell(sx, sy);
+    let goal = toCell(gx, gy);
+
+    const isWalkable = (c, r) => {
+      if (c < 1 || c >= cols - 1 || r < 6 || r >= rows - 1) return false;
+      const pt = toWorld(c, r);
+      return canStandAt(pt.x, pt.y, 1);
+    };
+
+    // 若点击在货架边缘不可站立格，自动吸附到最近的可行走格
+    if (!isWalkable(goal.c, goal.r)) {
+      let best = null;
+      let bestDist = Infinity;
+      for (let dr = -6; dr <= 6; dr++) {
+        for (let dc = -6; dc <= 6; dc++) {
+          const nc = goal.c + dc;
+          const nr = goal.r + dr;
+          if (isWalkable(nc, nr)) {
+            const pt = toWorld(nc, nr);
+            const d = Math.hypot(pt.x - gx, pt.y - gy);
+            if (d < bestDist) {
+              bestDist = d;
+              best = { c: nc, r: nr };
+            }
+          }
+        }
+      }
+      if (!best) return [];
+      goal = best;
+    }
+
+    const key = (c, r) => `${c},${r}`;
+    const open = [{ c: start.c, r: start.r, g: 0, f: 0 }];
+    const gScore = new Map([[key(start.c, start.r), 0]]);
+    const cameFrom = new Map();
+    const closed = new Set();
+
+    const dirs = [
+      [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+      [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]
+    ];
+
+    while (open.length > 0) {
+      open.sort((a, b) => a.f - b.f);
+      const cur = open.shift();
+      const curK = key(cur.c, cur.r);
+      if (closed.has(curK)) continue;
+      closed.add(curK);
+
+      if (cur.c === goal.c && cur.r === goal.r) {
+        const path = [];
+        let trace = curK;
+        while (cameFrom.has(trace)) {
+          const [tc, tr] = trace.split(",").map(Number);
+          path.unshift(toWorld(tc, tr));
+          trace = cameFrom.get(trace);
+        }
+        if (canStandAt(gx, gy, 1)) {
+          path.push({ x: gx, y: gy });
+        }
+        return path;
+      }
+
+      for (const [dc, dr, cost] of dirs) {
+        const nc = cur.c + dc;
+        const nr = cur.r + dr;
+        const nk = key(nc, nr);
+        if (closed.has(nk) || !isWalkable(nc, nr)) continue;
+        // 对角线移动防止擦角穿模
+        if (dc !== 0 && dr !== 0) {
+          if (!isWalkable(cur.c + dc, cur.r) || !isWalkable(cur.c, cur.r + dr)) continue;
+        }
+        const tentativeG = cur.g + cost;
+        if (!gScore.has(nk) || tentativeG < gScore.get(nk)) {
+          gScore.set(nk, tentativeG);
+          cameFrom.set(nk, curK);
+          const h = Math.hypot(nc - goal.c, nr - goal.r);
+          open.push({ c: nc, r: nr, g: tentativeG, f: tentativeG + h });
+        }
+      }
+    }
+    return [];
+  }
+
+  // 计算前往某个货架交互的最佳站立点
+  function getInteractionSpot(f) {
+    const candidates = [
+      { x: f.x + f.w / 2, y: f.y + f.h + 24 }, // 正前方（南侧）
+      { x: f.x + f.w / 2, y: f.y - 24 },       // 北侧过道
+      { x: f.x - 24, y: f.y + f.h / 2 },       // 西侧过道
+      { x: f.x + f.w + 24, y: f.y + f.h / 2 }  // 东侧过道
+    ].filter((pt) => canStandAt(pt.x, pt.y, 2));
+
+    if (candidates.length === 0) return { x: 440, y: 260 };
+    candidates.sort(
+      (a, b) => Math.hypot(a.x - state.player.x, a.y - state.player.y) - Math.hypot(b.x - state.player.x, b.y - state.player.y)
+    );
+    return candidates[0];
+  }
+
+  function distToFixture(px, py, f) {
+    const cx = Math.max(f.x, Math.min(px, f.x + f.w));
+    const cy = Math.max(f.y, Math.min(py, f.y + f.h));
+    return Math.hypot(px - cx, py - cy);
+  }
+
+  // ====== 8. 对话系统与底部动态交互栏 ======
+  function setDialogue(role, name, zh, py, en, choices = null, autoSpeak = false) {
+    state.currentDialogue = { role, name, zh, py, en };
+    dom.speakerPortrait.replaceChildren(window.Sprites.portrait(role));
+    dom.dialogueZh.parentNode.scrollTop=0;
+    dom.speakerNameTag.textContent = name;
+    dom.dialogueZh.textContent = zh;
+    if(state.activeShelfId)dom.shelfDrawer.querySelector('.mobile-feedback').textContent=zh;
+    dom.dialoguePy.textContent = py || "";
+    dom.dialogueEn.textContent = en || "";
+
+    renderDialogueChoices(choices);
+    if (autoSpeak) speakChinese(zh, 0.96);
+  }
+
+  function getDefaultChoices() {
+    const lv = currentLevel();
+    const list = [];
+    if (lv.guideFaq) {
+      lv.guideFaq.forEach((faq) => {
+        list.push({
+          label: faq.qZh,
+          onClick: () => {
+            setDialogue("guide", "导购员 · 林姐", faq.aZh, faq.aPy, faq.aEn, null, true);
+          }
+        });
+      });
+    }
+    list.push({
+      label: "老板，麻烦结账！",
+      onClick: () => walkToAndInteract("checkout")
+    });
+    return list;
+  }
+
+  function renderDialogueChoices(customChoices) {
+    const choices = customChoices || getDefaultChoices();
+    dom.dialogueChoices.innerHTML = "";
+    choices.forEach((ch) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-chip";
+      btn.textContent = ch.label;
+      btn.addEventListener("click", ch.onClick);
+      dom.dialogueChoices.appendChild(btn);
+    });
+  }
+
+  // ====== 9. 购物清单、购物车、飞入动画与错误诊断反馈 ======
+  function getCartTotalQty() {
+    return Object.values(state.cart).reduce((acc, n) => acc + n, 0);
+  }
+
+  function getCartTotalPrice() {
+    return Object.entries(state.cart).reduce((acc, [id, qty]) => {
+      const p = PRODUCTS[id];
+      return acc + (p ? p.price * qty : 0);
+    }, 0);
+  }
+
+  function checkItemRuleDone(rule) {
+    if (rule.item) {
+      return (state.cart[rule.item] || 0) === rule.qty;
+    }
+    if (rule.cat === "drink") {
+      return Object.entries(state.cart).some(([id, q]) => q > 0 && PRODUCTS[id]?.cat === "drink");
+    }
+    if (rule.cat === "fruit") {
+      return Object.entries(state.cart).some(([id, q]) => q > 0 && PRODUCTS[id]?.cat === "fruit");
+    }
+    if (rule.cat === "staple_or_snack") {
+      return Object.entries(state.cart).some(([id, q]) => q > 0 && (PRODUCTS[id]?.cat === "staple" || PRODUCTS[id]?.cat === "snack"));
+    }
+    if (rule.cat === "any") {
+      return getCartTotalQty() > 0;
+    }
+    return false;
+  }
+
+  function renderChecklistAndBudget() {
+    const lv = currentLevel();
+    const spent = getCartTotalPrice();
+    dom.budgetText.textContent = spent>lv.budget?`超出 ¥${spent-lv.budget}`:`预算 ¥${lv.budget}`;
+    dom.budgetPill.classList.toggle("over-budget", spent > lv.budget);
+
+    document.getElementById('progress').textContent=lv.checklist.filter(checkItemRuleDone).length+' / '+lv.checklist.length;
+    dom.checklistBody.innerHTML = "";
+    lv.checklist.forEach((rule) => {
+      const done = checkItemRuleDone(rule);
+      const row = document.createElement("button");
+      row.className = `task-item${done ? " done" : ""}`;
+      row.innerHTML = `
+        <div class="task-check-box">${done ? window.Sprites.UI_ICONS.check : ""}</div>
+        <div class="task-item-text">
+          <div class="task-zh">${rule.zh}</div>
+          <div class="py-text">${rule.py || ""}</div>
+          <div class="en-text">${rule.en || ""}</div>
+        </div>
+      `;
+      const area=rule.item?PRODUCTS[rule.item].shelf:({drink:'cooler',fruit:'produce',staple_or_snack:'bakery'})[rule.cat];
+      const arrow=document.createElement('span');
+      arrow.className='go';arrow.textContent=area?'去找  ›':'去逛  ›';
+      row.append(arrow);
+      row.title=area?'前往对应货架':'显示可选货架';
+      row.addEventListener('click',()=>{
+        if(area)walkToAndInteract(area);
+        else {
+          if(!state.locationHintActive)triggerLocationHint();
+          document.querySelector('.stage-panel').scrollIntoView({block:'nearest'});
+        }
+      });
+      dom.checklistBody.appendChild(row);
+    });
+  }
+
+  function renderCart() {
+    const entries = Object.entries(state.cart).filter(([, qty]) => qty > 0);
+    const totalQty = getCartTotalQty();
+    const totalPrice = getCartTotalPrice();
+
+    dom.cartCountBadge.textContent = String(totalQty);
+    dom.cartTotalAmount.textContent = `¥${totalPrice}`;
+
+    if (entries.length === 0) {
+      dom.cartList.innerHTML = `<div class="cart-empty"><svg viewBox="0 0 104 74" width="91" aria-hidden="true"><ellipse cx="52" cy="67" rx="38" ry="4" fill="#e2e8dc"/><g stroke="#81a999" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 32l8 29q1 4 6 4h38q5 0 6-4l8-29" fill="#e3f2e8"/><rect x="14" y="24" width="76" height="10" rx="4" fill="#b4d8c3"/><path d="M32 27L45 8m28 19L60 8M37 43l2 13m13-13v13m15-13-2 13" stroke-width="5"/></g><path d="M12 8q0 7-7 7 7 0 7 7 0-7 7-7-7 0-7-7M94 40q0 8-7 8 7 0 7 8 0-8 7-8-7 0-7-8" fill="#eeb645"/></svg><div>购物车还是空的</div></div>`;
+      return;
+    }
+
+    dom.cartList.innerHTML = "";
+    entries.forEach(([id, qty]) => {
+      const p = PRODUCTS[id];
+      if (!p) return;
+      const row = document.createElement("div");
+      row.className = "cart-row";
+      row.innerHTML = `
+        <div class="cart-thumb">${window.Sprites.getProductSVG(id)}</div>
+        <div class="cart-info">
+          <div class="cart-name">${p.zh} <span class="py-text">(${p.py})</span></div>
+          <div class="cart-price-sub">¥${p.price}/${p.mw} · 小计 ¥${p.price * qty} <span class="en-text">· ${p.en}</span></div>
+        </div>
+        <div class="cart-stepper">
+          <button type="button" class="step-btn" data-act="dec" aria-label="减少数量">-</button>
+          <span class="step-qty">${qty}</span>
+          <button type="button" class="step-btn" data-act="inc" aria-label="增加数量">+</button>
+        </div>
+        <button type="button" class="putback-btn" data-act="remove">放回</button>
+      `;
+
+      row.querySelector('[data-act="dec"]').addEventListener("click", () => updateCartQty(id, -1));
+      row.querySelector('[data-act="inc"]').addEventListener("click", () => updateCartQty(id, 1));
+      row.querySelector('[data-act="remove"]').addEventListener("click", () => {
+        delete state.cart[id];
+        setDialogue(
+          "player", "留学生 · 小乐",
+          `我把【${p.zh}】放回货架了。`,
+          `Wǒ bǎ ${p.py} fànghuí huòjià le.`,
+          `I put the ${p.en} back on the shelf.`
+        );
+        syncAllUI();
+      });
+      dom.cartList.appendChild(row);
+    });
+  }
+
+  function animateFlyToCart(productId, sourceEl) {
+    if (!sourceEl || !dom.cartCard) return;
+    const sRect = sourceEl.getBoundingClientRect();
+    const tRect = dom.cartCard.getBoundingClientRect();
+
+    const flyer = document.createElement("div");
+    flyer.className = "flying-item";
+    flyer.innerHTML = window.Sprites.getProductSVG(productId);
+    flyer.style.left = `${sRect.left + sRect.width / 2 - 24}px`;
+    flyer.style.top = `${sRect.top + sRect.height / 2 - 24}px`;
+    document.body.appendChild(flyer);
+
+    const dx = (tRect.left + tRect.width / 2) - (sRect.left + sRect.width / 2);
+    const dy = (tRect.top + 56) - (sRect.top + sRect.height / 2);
+
+    requestAnimationFrame(() => {
+      flyer.style.transform = `translate(${dx}px, ${dy}px) scale(0.45)`;
+      flyer.style.opacity = "0.25";
+    });
+    setTimeout(() => flyer.remove(), 550);
+  }
+
+  function recordPedagogicalError(title, detail) {
+    const key = `${title}|${detail}`;
+    if (!state.roundErrors.some((e) => e.key === key)) {
+      state.roundErrors.push({ key, title, detail });
+    }
+  }
+
+  function selectProductFromShelf(productId, visualEl) {
+    const p = PRODUCTS[productId];
+    if (!p) return;
+
+    state.cart[productId] = (state.cart[productId] || 0) + 1;
+    state.learnedIds.add(productId);
+    animateFlyToCart(productId, visualEl);
+
+    const lv = currentLevel();
+    const qtyNow = state.cart[productId];
+
+    // 即时汉语教学诊断反馈（选错干扰项时明确提示语言差异，同时允许玩家自主放回纠正）
+    if (lv.distractorFeedback && lv.distractorFeedback[productId]) {
+      const fb = lv.distractorFeedback[productId];
+      setDialogue("guide", "导购员 · 林姐", fb.zh, fb.py, fb.en, null, true);
+      recordPedagogicalError(`误选干扰词【${p.zh}】`, fb.zh.replace("林姐提醒：", ""));
+    } else if (lv.type === "exact" && !lv.targets[productId]) {
+      const msgZh = `林姐提醒：本关清单里不需要买【${p.zh}】（一${p.mw}${p.price}块）哦，如果拿错了可以在右侧点“放回”。`;
+      setDialogue(
+        "guide", "导购员 · 林姐",
+        msgZh,
+        `Běnguān qīngdān lǐ bù xūyào mǎi ${p.py} o.`,
+        `${p.en} isn't on this round's shopping list. You can click '放回 (Put back)' on the right.`
+      );
+      recordPedagogicalError(`多拿非目标商品【${p.zh}】`, `【${p.zh}】不在本关任务要求中，需核对包装汉字后放回。`);
+    } else if (lv.type === "exact" && lv.targets[productId]) {
+      const need = lv.targets[productId];
+      if (qtyNow < need) {
+        setDialogue(
+          "player", "留学生 · 小乐",
+          `拿了 ${qtyNow} ${p.mw}【${p.zh}】，任务需要 ${need} ${p.mw}，还要再拿 ${need - qtyNow} ${p.mw}！`,
+          `Ná le ${qtyNow} ${p.mwPy} ${p.py}, hái yào zài ná ${need - qtyNow} ${p.mwPy}!`,
+          `Picked ${qtyNow} ${p.mwEn} of ${p.en}; the list asks for ${need}, so I need ${need - qtyNow} more!`
+        );
+      } else if (qtyNow > need) {
+        setDialogue(
+          "guide", "导购员 · 林姐",
+          `小心数量哦！【${p.zh}】现在拿了 ${qtyNow} ${p.mw}，清单只需要 ${need} ${p.mw}。`,
+          `${p.py} xiànzài ná le ${qtyNow} ${p.mwPy}, zhǐ xūyào ${need} ${p.mwPy}.`,
+          `Watch the quantity! You have ${qtyNow} ${p.en}, but only need ${need}.`
+        );
+        recordPedagogicalError(`数量超出【${p.zh}】`, `任务要求 ${need}${p.mw}【${p.zh}】，选购时拿到了 ${qtyNow}${p.mw}。`);
+      } else {
+        speakChinese(`一${p.mw}${p.zh}`, 0.96);
+        setDialogue(
+          "player", "留学生 · 小乐",
+          `选好了：${need} ${p.mw}【${p.zh}】（¥${p.price * need}）已放入购物车！`,
+          `Xuǎnhǎo le: ${need} ${p.mwPy} ${p.py} yǐ fàngrù gòuwùchē!`,
+          `Got it: ${need} ${p.mwEn}(s) of ${p.en} added to the cart!`
+        );
+      }
+    } else {
+      speakChinese(`一${p.mw}${p.zh}`, 0.96);
+      setDialogue(
+        "player", "留学生 · 小乐",
+        `把一${p.mw}【${p.zh}】（¥${p.price}）放进了购物车。`,
+        `Bǎ yì ${p.mwPy} ${p.py} fàngjìn le gòuwùchē.`,
+        `Put 1 ${p.mwEn} of ${p.en} (¥${p.price}) into the cart.`
+      );
+    }
+
+    syncAllUI();
+  }
+
+  function updateCartQty(productId, delta) {
+    const cur = state.cart[productId] || 0;
+    const next = cur + delta;
+    if (next <= 0) {
+      delete state.cart[productId];
+    } else {
+      state.cart[productId] = next;
+    }
+    syncAllUI();
+  }
+
+  // ====== 10. 货架近景抽屉渲染 ======
+  function openShelfDrawer(fixture) {
+    if (!fixture || !fixture.items) return;
+    state.activeShelfId = fixture.id;
+    dom.shelfDrawer.dataset.kind = fixture.kind;
+    dom.shelfTitleZh.textContent = fixture.label;
+    dom.shelfTitlePy.textContent = fixture.py;
+    dom.shelfTitleEn.textContent = fixture.en;
+    dom.shelfDrawer.classList.add("open");
+    dom.shelfDrawer.querySelector(".mobile-feedback").textContent="";
+    dom.shelfProductsGrid.scrollTop=0;
+    renderShelfDrawerItems();
+
+    setDialogue(
+      "player", "留学生 · 小乐",
+      `正在查看【${fixture.label}】上的商品包装和价格标签。`,
+      `Zhèngzài chákàn ${fixture.py} shàng de shāngpǐn.`,
+      `Inspecting packaged items and price tags at the ${fixture.en}.`
+    );
+  }
+
+  function closeShelfDrawer() {
+    state.activeShelfId = null;
+    dom.shelfDrawer.classList.remove("open");
+  }
+
+  function renderShelfDrawerItems() {
+    if (!state.activeShelfId) return;
+    const fixture = FIXTURES.find((f) => f.id === state.activeShelfId);
+    if (!fixture || !fixture.items) return;
+
+    dom.shelfProductsGrid.innerHTML = "";
+    fixture.items.forEach((pid) => {
+      const p = PRODUCTS[pid];
+      if (!p) return;
+      const countInCart = state.cart[pid] || 0;
+      const card = document.createElement("div");
+      card.className = "product-slot";
+      card.innerHTML = `
+        ${countInCart > 0 ? `<span class="in-cart-badge">已选 ${countInCart}${p.mw}</span>` : ""}
+        <div class="product-slot-top">
+          <div class="product-art">${window.Sprites.getProductSVG(pid)}</div>
+          <div class="product-meta">
+            <div class="product-name-zh">${p.zh}</div>
+            <div class="py-text">${p.py} (yì ${p.mwPy})</div>
+            <div class="en-text">${p.en} (${p.mwEn})</div>
+            <div class="price-tag">¥${p.price} / ${p.mw} <span style="font-weight:500;font-size:10.5px;">· ${p.spec}</span></div>
+          </div>
+        </div>
+        <div class="product-actions">
+          <button type="button" class="btn btn-listen" title="听该商品中文发音与量词">
+            <span class="svg-icon">${window.Sprites.UI_ICONS.audio}</span>
+            <span>发音</span>
+          </button>
+          <button type="button" class="btn btn-mint btn-buy">+ 选购一${p.mw}</button>
+        </div>
+      `;
+
+      card.querySelector(".btn-listen").addEventListener("click", () => {
+        state.learnedIds.add(pid);
+        speakChinese(`一${p.mw}${p.zh}，${p.price}块钱`, 0.9);
+      });
+
+      const artEl = card.querySelector(".product-art");
+      card.querySelector(".btn-buy").addEventListener("click", () => {
+        selectProductFromShelf(pid, artEl);
+      });
+
+      card.querySelector('.product-slot-top').title='点击听发音';
+      card.querySelector('.product-slot-top').onclick=()=>card.querySelector('.btn-listen').click();
+      dom.shelfProductsGrid.appendChild(card);
+    });
+  }
+
+  // ====== 11. 收银台结账校验、扫码动画与学习反馈报告 ======
+  function attemptCheckout() {
+    closeShelfDrawer();
+    const lv = currentLevel();
+    const totalPrice = getCartTotalPrice();
+    const totalQty = getCartTotalQty();
+
+    if(innerWidth<=820)document.querySelector('.bottom-bar').scrollIntoView({block:'center'});
+    if (totalQty === 0) {
+      setDialogue(
+        "cashier", "收银员 · 老陈",
+        "同学，你的购物篮还是空的呢！先去货架挑好商品再过来结账吧。",
+        "Tóngxué, nǐ de gòuwùlán hái shì kōng de ne!",
+        "Your basket is empty! Pick your items from the shelves before checking out.",
+        null, true
+      );
+      return;
+    }
+
+    if (totalPrice > lv.budget) {
+      const diff = totalPrice - lv.budget;
+      const errZh = `一共是 ${totalPrice} 块钱，超过你的 ${lv.budget} 块预算了（超支 ¥${diff}）！请在右边购物车减少或放回一些商品。`;
+      setDialogue(
+        "cashier", "收银员 · 老陈",
+        errZh,
+        `Yígòng shì ${totalPrice} kuài qián, chāoguò nǐ de ${lv.budget} kuài yùsuàn le!`,
+        `That's ¥${totalPrice} total, which is ¥${diff} over your ¥${lv.budget} budget! Put something back first.`,
+        null, true
+      );
+      recordPedagogicalError("结账超出预算", `商品总价 ¥${totalPrice} 超过了预算上限 ¥${lv.budget}。`);
+      return;
+    }
+
+    if (lv.type === "exact") {
+      // 1. 检查是否漏买或数量不足/过多
+      for (const [tid, needQty] of Object.entries(lv.targets)) {
+        const got = state.cart[tid] || 0;
+        const p = PRODUCTS[tid];
+        if (got < needQty) {
+          const msg = `老陈核对清单：还差 ${needQty - got} ${p.mw}【${p.zh}】没买齐哦！可以点顶部的“位置提示”找找看。`;
+          setDialogue(
+            "cashier", "收银员 · 老陈",
+            msg,
+            `Hái chà ${needQty - got} ${p.mwPy} ${p.py} méi mǎiqí o!`,
+            `You still need ${needQty - got} more ${p.mwEn}(s) of ${p.en}! Try the Location Hint button above.`,
+            null, true
+          );
+          recordPedagogicalError(`漏买或数量不足【${p.zh}】`, `需要 ${needQty}${p.mw}，结账时只有 ${got}${p.mw}。`);
+          return;
+        }
+        if (got > needQty) {
+          const msg = `老陈提醒：【${p.zh}】你拿了 ${got} ${p.mw}，清单上只需要 ${needQty} ${p.mw}，在右边点“-”号减掉多余的吧！`;
+          setDialogue(
+            "cashier", "收银员 · 老陈",
+            msg,
+            `${p.py} nǐ ná le ${got} ${p.mwPy}, zhǐ xūyào ${needQty} ${p.mwPy}.`,
+            `You have ${got} ${p.en}, but only need ${needQty}. Use '-' in the cart to adjust.`,
+            null, true
+          );
+          recordPedagogicalError(`数量过多【${p.zh}】`, `任务需要 ${needQty}${p.mw}，结账时拿了 ${got}${p.mw}。`);
+          return;
+        }
+      }
+
+      // 2. 检查是否混入了未退回的干扰商品
+      for (const [cid, qty] of Object.entries(state.cart)) {
+        if (qty > 0 && !lv.targets[cid]) {
+          const p = PRODUCTS[cid];
+          const msg = `老陈提醒：你的篮子里多了清单之外的【${p.zh}】（${qty}${p.mw}），在右侧购物车点“放回”就能结账啦！`;
+          setDialogue(
+            "cashier", "收银员 · 老陈",
+            msg,
+            `Nǐ de lánzi lǐ duō le qīngdān zhīwài de ${p.py}, diǎn 'fànghuí' jiù néng jiézhàng la!`,
+            `You still have ${p.en} in your cart which isn't on the list. Click '放回 (Put back)' to remove it!`,
+            null, true
+          );
+          recordPedagogicalError(`结账时未退回【${p.zh}】`, `购物车中保留了非目标商品【${p.zh}】。`);
+          return;
+        }
+      }
+    } else if (lv.type === "picnic") {
+      for (const rule of lv.checklist) {
+        if (!checkItemRuleDone(rule)) {
+          setDialogue(
+            "cashier", "收银员 · 老陈",
+            `野餐清单还没凑齐哦：还需要选购【${rule.zh}】！`,
+            `Yěcān qīngdān hái méi còuqí o!`,
+            `Your picnic basket isn't complete yet—you still need: ${rule.en}!`,
+            null, true
+          );
+          recordPedagogicalError("品类未凑齐", `结账时缺少：${rule.zh}`);
+          return;
+        }
+      }
+    }
+
+    // 结账通过！播放老陈礼貌收银语音并弹出扫码结算与学习反馈小票
+    setDialogue(
+      "cashier", "收银员 · 老陈",
+      `滴——扫码完成！一共 ${totalPrice} 块钱，商品和数量全对，拿好小票，慢走啊！`,
+      `Dī——sǎomǎ wánchéng! Yígòng ${totalPrice} kuài qián, mànzǒu a!`,
+      `Beep—all scanned! ¥${totalPrice} in total, everything matches perfectly. Take care!`,
+      null, true
+    );
+    openSettlementModal();
+  }
+
+  function openSettlementModal() {
+    const lv = currentLevel();
+    const cartEntries = Object.entries(state.cart).filter(([, q]) => q > 0);
+    const totalPrice = getCartTotalPrice();
+    const totalQty = getCartTotalQty();
+
+    dom.settlementModal.classList.add("open");
+    dom.receiptPaidAmount.textContent = `实付 ¥${totalPrice}（预算 ¥${lv.budget}）`;
+
+    // 模拟收银机逐件扫码动态反馈
+    dom.receiptScanStatus.textContent = "收银台正在逐件扫码...";
+    cartEntries.forEach(([id, qty], idx) => {
+      const p = PRODUCTS[id];
+      setTimeout(() => {
+        dom.receiptScanStatus.textContent = `扫码核对 (${idx + 1}/${cartEntries.length})：${qty}${p.mw}${p.zh} · ¥${p.price * qty}`;
+      }, idx * 320);
+    });
+    setTimeout(() => {
+      dom.receiptScanStatus.textContent = `结账成功 · 共 ${totalQty} 件商品已打包`;
+    }, cartEntries.length * 320 + 180);
+
+    // 1. 本轮掌握词汇卡片（包含已买商品 + 本关重点对比词汇）
+    const vocabSet = new Set([...Object.keys(state.cart), ...state.learnedIds]);
+    if (lv.targets) Object.keys(lv.targets).forEach((id) => vocabSet.add(id));
+
+    dom.settlementVocabGrid.innerHTML = "";
+    vocabSet.forEach((id) => {
+      const p = PRODUCTS[id];
+      if (!p) return;
+      const card = document.createElement("div");
+      card.className = "vocab-card";
+      card.style.cursor = "pointer";
+      card.title = "点击朗读发音";
+      card.innerHTML = `
+        <div class="vocab-card-icon">${window.Sprites.getProductSVG(id)}</div>
+        <div class="vocab-card-info">
+          <div class="vocab-card-zh">一${p.mw}${p.zh}</div>
+          <div class="vocab-card-py">yì ${p.mwPy} ${p.py}</div>
+          <div class="vocab-card-en">1 ${p.mwEn} of ${p.en}</div>
+        </div>
+      `;
+      card.addEventListener("click", () => speakChinese(`一${p.mw}${p.zh}`, 0.88));
+      dom.settlementVocabGrid.appendChild(card);
+    });
+
+    // 2. 本轮错误记录
+    dom.settlementErrorList.innerHTML = "";
+    if (state.roundErrors.length === 0) {
+      dom.settlementErrorList.innerHTML = `
+        <div class="error-log-item" style="background-color:#E2F0EA;border-left-color:#4A836E;">
+          <strong>零失误通关！</strong> 你准确辨认了所有商品汉字、量词与预算要求，没有误拿任何干扰商品。
+        </div>
+      `;
+    } else {
+      state.roundErrors.forEach((err) => {
+        const div = document.createElement("div");
+        div.className = "error-log-item";
+        div.innerHTML = `<strong>${err.title}：</strong>${err.detail}`;
+        dom.settlementErrorList.appendChild(div);
+      });
+    }
+
+    // 3. 复习建议
+    dom.settlementAdviceBox.textContent = lv.reviewAdvice || "建议点击上方词汇卡片跟读两遍，巩固“数词 + 量词 + 名词”结构。";
+
+    dom.btnNextLevel.style.display = state.levelIndex < LEVELS.length - 1 ? "inline-flex" : "none";
+  }
+
+  // ====== 12. 场景交互分发（靠近货架或NPC） ======
+  function interactWithFixture(fixture) {
+    if (!fixture) return;
+    if (fixture.npcRole === "guide") {
+      closeShelfDrawer();
+      const lv = currentLevel();
+      const hintShelves = (lv.targetShelves || [])
+        .map((sid) => FIXTURES.find((f) => f.id === sid)?.directionZh)
+        .filter(Boolean);
+      const whereStr = hintShelves.length > 0
+        ? `这关你要找的商品在${hintShelves.join(" 和 ")}。`
+        : "你可以逛逛任意货架，点商品听发音！";
+
+      setDialogue(
+        "guide", "导购员 · 林姐",
+        `你好呀！${whereStr} 有不清楚的词随时点右下角问题问我！`,
+        "Nǐ hǎo ya! Yǒu bù qīngchu de cí suíshí wèn wǒ!",
+        "Hello! Feel free to click any question on the bottom-right to ask me for clues!",
+        null, true
+      );
+      return;
+    }
+
+    if (fixture.npcRole === "checkout") {
+      attemptCheckout();
+      return;
+    }
+
+    openShelfDrawer(fixture);
+  }
+
+  function walkToAndInteract(fixtureId) {
+    const f = FIXTURES.find((item) => item.id === fixtureId);
+    if (!f) return;
+    state.player.pendingFixtureId=null;
+    state.player.path=[];
+    state.keys={};
+    if (innerWidth<=820) document.querySelector('.stage-panel').scrollIntoView({block:'nearest'});
+    if (distToFixture(state.player.x, state.player.y, f) <= 44) {
+      interactWithFixture(f);
+      return;
+    }
+    const spot = getInteractionSpot(f);
+    const path = findPathAStar(state.player.x, state.player.y, spot.x, spot.y);
+    if (path.length > 0) {
+      closeShelfDrawer();
+      state.player.path = path;
+      state.player.pendingFixtureId = f.id;
+    }
+  }
+
+  // ====== 13. 关卡加载与四维提示开关 ======
+  function loadLevel(index) {
+    state.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
+    dom.levelSelect.value = String(state.levelIndex);
+    const lv = currentLevel();
+
+    state.cart = lv.initialCart ? { ...lv.initialCart } : {};
+    state.roundErrors = [];
+    state.learnedIds = new Set();
+    state.locationHintActive = false;
+    dom.btnLocationHint.setAttribute('aria-pressed','false');
+    state.keys={};
+    state.nearTarget=null;
+    dom.checklistBody.parentNode.scrollTop=0;
+    window.speechSynthesis?.cancel();
+    dom.directionalBanner.classList.remove("visible");
+    closeShelfDrawer();
+    dom.settlementModal.classList.remove("open");
+
+    // 玩家复位至超市入口迎宾垫上方
+    state.player.x = 440;
+    state.player.y = 388;
+    state.player.dir = "down";
+    state.player.path = [];
+    state.player.pendingFixtureId = null;
+
+    dom.missionZh.textContent = lv.missionZh;
+    dom.missionPy.textContent = lv.missionPy;
+    dom.missionEn.textContent = lv.missionEn;
+
+    setDialogue(
+      "guide", "导购员 · 林姐",
+      "欢迎光临！点货架挑商品，或点购物清单，我带你去找。",
+      "Huānyíng guānglín! Diǎn huòjià tiāo shāngpǐn, huò diǎn gòuwù qīngdān, wǒ dài nǐ qù zhǎo.",
+      "Welcome! Tap a shelf to shop, or tap your list and I’ll show you the way.",
+      null, false
+    );
+
+    syncAllUI();
+  }
+
+  function syncAllUI() {
+    renderChecklistAndBudget();
+    renderCart();
+    if (state.activeShelfId) {
+      renderShelfDrawerItems();
+    }
+  }
+
+  function triggerLocationHint() {
+    const lv = currentLevel();
+    state.locationHintActive = !state.locationHintActive;
+    closeShelfDrawer();
+    dom.btnLocationHint.setAttribute("aria-pressed",String(state.locationHintActive));
+    if (!state.locationHintActive) {
+      dom.directionalBanner.classList.remove("visible");
+      return;
+    }
+    const dirs = (lv.targetShelves || [])
+      .map((sid) => FIXTURES.find((f) => f.id === sid)?.directionZh)
+      .filter(Boolean);
+    const text = dirs.length > 0
+      ? `位置提示：请前往 ${dirs.join(" 、 ")}`
+      : "位置提示：全超市货架均可自由选购，买好后去右前方【收银结账台】";
+
+    dom.directionalBannerText.textContent = text;
+    dom.directionalBanner.classList.add("visible");
+    speakChinese(text, 0.94);
+  }
+
+  // ====== 14. 主循环：物理移动、接近探测与 2.5D Y-Sort 深度渲染 ======
+  function updateMovement() {
+    const p = state.player;
+    let vx = 0;
+    let vy = 0;
+
+    if (state.keys["KeyW"] || state.keys["ArrowUp"]) vy -= 1;
+    if (state.keys["KeyS"] || state.keys["ArrowDown"]) vy += 1;
+    if (state.keys["KeyA"] || state.keys["ArrowLeft"]) vx -= 1;
+    if (state.keys["KeyD"] || state.keys["ArrowRight"]) vx += 1;
+
+    if (vx !== 0 || vy !== 0) {
+      // 键盘输入接管移动，取消自动寻路
+      p.path = [];
+      p.pendingFixtureId = null;
+      const len = Math.hypot(vx, vy);
+      const dx = (vx / len) * p.speed;
+      const dy = (vy / len) * p.speed;
+
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        p.dir = dx < 0 ? "left" : "right";
+      } else {
+        p.dir = dy < 0 ? "up" : "down";
+      }
+
+      let moved = false;
+      if (canStandAt(p.x + dx, p.y)) {
+        p.x += dx;
+        moved = true;
+      }
+      if (canStandAt(p.x, p.y + dy)) {
+        p.y += dy;
+        moved = true;
+      }
+      p.moving = moved;
+      if (moved) p.walkFrame += 0.24;
+    } else if (p.path && p.path.length > 0) {
+      // A* 自动寻路步进
+      const target = p.path[0];
+      const dx = target.x - p.x;
+      const dy = target.y - p.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist <= Math.max(p.speed * 2.35, 5)) {
+        p.x = target.x;
+        p.y = target.y;
+        p.path.shift();
+        if (p.path.length === 0) {
+          p.moving = false;
+          if (p.pendingFixtureId) {
+            const f = FIXTURES.find((item) => item.id === p.pendingFixtureId);
+            p.pendingFixtureId = null;
+            if (f) {
+              // 面向货架并触发交互
+              const fcx = f.x + f.w / 2;
+              const fcy = f.y + f.h / 2;
+              if (Math.abs(fcx - p.x) > Math.abs(fcy - p.y)) {
+                p.dir = fcx < p.x ? "left" : "right";
+              } else {
+                p.dir = fcy < p.y ? "up" : "down";
+              }
+              interactWithFixture(f);
+            }
+          }
+        }
+      } else {
+        const stepX = (dx / dist) * p.speed * 2.35;
+        const stepY = (dy / dist) * p.speed * 2.35;
+        if (Math.abs(stepX) >= Math.abs(stepY)) {
+          p.dir = stepX < 0 ? "left" : "right";
+        } else {
+          p.dir = stepY < 0 ? "up" : "down";
+        }
+        if (canStandAt(p.x + stepX, p.y + stepY)) {
+          p.x += stepX;
+          p.y += stepY;
+          p.moving = true;
+          p.walkFrame += 0.24;
+        } else {
+          p.path = [];
+          p.moving = false;
+          if(p.pendingFixtureId){
+            const dest=FIXTURES.find(f=>f.id===p.pendingFixtureId);
+            p.pendingFixtureId=null;
+            if(dest) interactWithFixture(dest);
+          }
+        }
+      }
+    } else {
+      p.moving = false;
+    }
+
+    // 最近可交互货架/NPC 探测
+    let closest = null;
+    let minD = 42;
+    for (const f of FIXTURES) {
+      const d = distToFixture(p.x, p.y, f);
+      if (d < minD) {
+        minD = d;
+        closest = f;
+      }
+    }
+
+    if (closest !== state.nearTarget) {
+      state.nearTarget = closest;
+      if (closest) {
+        const actionWord = closest.npcRole === "guide"
+          ? "向导购林姐咨询"
+          : (closest.npcRole === "checkout" ? "找收银员老陈结账" : `查看【${closest.label}】商品`);
+        dom.proximityPill.textContent = `已靠近：按 空格键 或点击${actionWord}`;
+      } else {
+        dom.proximityPill.textContent = "点击地面自动寻路，或按 WASD / 方向键移动";
+        if (state.activeShelfId) {
+          // 走远后自动收起货架近景抽屉
+          const openedF = FIXTURES.find((f) => f.id === state.activeShelfId);
+          if (openedF && distToFixture(p.x, p.y, openedF) > 65) {
+            closeShelfDrawer();
+          }
+        }
+      }
+    }
+  }
+
+  function renderScene(ctx) {
+    window.Sprites.drawRoomBackground(ctx, WORLD_W, WORLD_H, state.tick);
+    window.Sprites.drawNavigationPath(ctx, state.player.path, state.tick);
+
+    const lv = currentLevel();
+    const hintSet = new Set(state.locationHintActive ? (lv.targetShelves || []) : []);
+
+    // 构建 2.5D Y-Sort 渲染队列，保证人物在货架前后走动具有真实空间遮挡关系
+    const renderables = [];
+
+    FIXTURES.forEach((f) => {
+      renderables.push({
+        depthY: f.y + f.h,
+        draw: () => {
+          const isNear = state.hover===f.id || state.player.pendingFixtureId===f.id || state.nearTarget?.id === f.id;
+          const isHint = hintSet.has(f.id);
+          window.Sprites.drawFixture(ctx, f, isNear, isHint, state.tick);
+        }
+      });
+    });
+
+    PLANTS.forEach((pt) => {
+      renderables.push({
+        depthY: pt.y,
+        draw: () => window.Sprites.drawPottedPlant(ctx, pt.x, pt.y)
+      });
+    });
+
+    NPCS.forEach((npc) => {
+      renderables.push({
+        depthY: npc.y,
+        draw: () => {
+          const isNear = state.nearTarget && state.nearTarget.id === npc.fixtureId;
+          window.Sprites.drawCharacter(ctx, npc, state.tick);
+          window.Sprites.drawNPCBadge(ctx, npc.x, npc.y, npc.shortName, isNear, state.tick);
+        }
+      });
+    });
+
+    renderables.push({
+      depthY: state.player.y,
+      draw: () => {
+        window.Sprites.drawCharacter(
+          ctx,
+          { ...state.player, basketCount: getCartTotalQty() },
+          state.tick
+        );
+      }
+    });
+
+    renderables.sort((a, b) => a.depthY - b.depthY);
+    renderables.forEach((r) => r.draw());
+  }
+
+  // ====== 15. 事件绑定与高清 Retina 画布初始化 ======
+  function bindEvents() {
+    // 注入所有静态 SVG 矢量图标（零 Emoji）
+    document.querySelectorAll(".svg-icon[data-icon]").forEach((el) => {
+      const name = el.getAttribute("data-icon");
+      if (window.Sprites.UI_ICONS[name]) {
+        el.innerHTML = window.Sprites.UI_ICONS[name];
+      }
+    });
+
+    // 关卡下拉菜单初始化
+    function rebuildLevelOptions() {
+      dom.levelSelect.innerHTML = "";
+      LEVELS.forEach((lv, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = lv.selectTitle;
+        dom.levelSelect.appendChild(opt);
+      });
+      dom.levelSelect.value = String(state.levelIndex);
+    }
+    rebuildLevelOptions();
+
+    dom.levelSelect.addEventListener("change", (e) => {
+      loadLevel(Number(e.target.value));e.target.blur();
+    });
+
+    // 四维提示按钮绑定
+    dom.btnReplayAudio.addEventListener("click", () => {
+      const lv = currentLevel();
+      speakChinese(lv.audioText || lv.missionZh, 0.95);
+    });
+
+    dom.btnSlowAudio.addEventListener("click", () => {
+      const lv = currentLevel();
+      speakChinese(lv.audioText || lv.missionZh, 0.66);
+    });
+
+    dom.btnTogglePinyin.addEventListener("click", () => {
+      state.showPinyin = !state.showPinyin;
+      dom.btnTogglePinyin.setAttribute("aria-pressed", String(state.showPinyin));
+      dom.gameApp.classList.toggle("show-pinyin", state.showPinyin);
+    });
+
+    dom.btnToggleEn.addEventListener("click", () => {
+      state.showEn = !state.showEn;
+      dom.btnToggleEn.setAttribute("aria-pressed", String(state.showEn));
+      dom.gameApp.classList.toggle("show-en", state.showEn);
+    });
+
+    dom.btnLocationHint.addEventListener("click", triggerLocationHint);
+
+    // 货架与购物车控制
+    dom.btnCloseShelf.addEventListener("click", closeShelfDrawer);
+
+    dom.btnResetCart.addEventListener("click", () => {
+      const lv = currentLevel();
+      state.cart = lv.initialCart ? { ...lv.initialCart } : {};
+      setDialogue(
+        "player", "留学生 · 小乐",
+        "已重置本轮购物车，我们重新开始挑选商品吧！",
+        "Yǐ chóngzhì běnlún gòuwùchē, wǒmen chóngxīn kāishǐ ba!",
+        "Shopping cart reset—let's start picking items fresh!"
+      );
+      syncAllUI();
+    });
+
+    dom.btnGoCheckout.addEventListener("click", () => {
+      walkToAndInteract("checkout");
+    });
+
+    dom.btnDialogueSpeak.addEventListener("click", () => {
+      speakChinese(state.currentDialogue.zh, 0.92);
+    });
+
+    // 键盘移动与空格交互
+    window.addEventListener("keydown", (e) => {
+      if (e.code !== "Escape" && document.querySelector('.modal-backdrop.open'))return;
+      const tag = document.activeElement?.tagName;
+      if(e.code==="Space" && tag==="BUTTON" && document.activeElement.matches(":focus-visible"))return;
+      if (e.code!=="Escape" && (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT")) return;
+
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+        e.preventDefault();
+      }
+      if (e.code === "Escape") {
+        state.player.path=[];state.player.pendingFixtureId=null;
+        closeShelfDrawer();
+        dom.settlementModal.classList.remove("open");
+        dom.teacherModal.classList.remove("open");
+        return;
+      }
+      if (e.code === "Space" || e.code === "KeyE") {
+        if (state.nearTarget) {
+          interactWithFixture(state.nearTarget);
+        }
+        return;
+      }
+      state.keys[e.code] = true;
+    });
+
+    window.addEventListener("keyup", (e) => {
+      state.keys[e.code] = false;
+    });
+
+    function pick(e){
+      const rect=dom.gameCanvas.getBoundingClientRect();
+      const clickX=(e.clientX-rect.left)*WORLD_W/rect.width,clickY=(e.clientY-rect.top)*WORLD_H/rect.height;
+      const hitFixture=FIXTURES.find(f=>{
+        const top={service:74,checkout:258,produce:250}[f.id]||31;
+        return clickX>=f.x-7 && clickX<=f.x+f.w+7 && clickY>=top && clickY<=f.y+f.h+8;
+      });
+      return {clickX,clickY,hitFixture};
+    }
+    dom.gameCanvas.addEventListener("pointermove",e=>{
+      const f=pick(e).hitFixture;
+      state.hover=f?.id;
+      dom.gameCanvas.style.cursor=f?"pointer":"crosshair";
+    });
+    dom.gameCanvas.addEventListener("pointerleave",()=>state.hover=null);
+    window.addEventListener("blur",()=>state.keys={});
+    dom.gameCanvas.addEventListener("click",e=>{
+      const {clickX,clickY,hitFixture}=pick(e);
+      if (hitFixture) {
+        walkToAndInteract(hitFixture.id);
+        return;
+      }
+
+      // 普通地面寻路
+      closeShelfDrawer();
+      state.player.pendingFixtureId = null;
+      const targetY = Math.max(WALL_TOP + 16, Math.min(WORLD_H - 18, clickY));
+      const targetX = Math.max(24, Math.min(WORLD_W - 24, clickX));
+      state.player.path = findPathAStar(state.player.x, state.player.y, targetX, targetY);
+    });
+
+    // 结算弹窗按钮
+    dom.btnCloseSettlement.addEventListener("click", () => {
+      dom.settlementModal.classList.remove("open");
+    });
+    dom.btnRetryLevel.addEventListener("click", () => {
+      loadLevel(state.levelIndex);
+    });
+    dom.btnNextLevel.addEventListener("click", () => {
+      if (state.levelIndex < LEVELS.length - 1) {
+        loadLevel(state.levelIndex + 1);
+      }
+    });
+
+    // 教师教案工坊弹窗
+    dom.btnTeacherOpen.addEventListener("click", () => {
+      dom.teacherModal.classList.add("open");
+    });
+    dom.btnCloseTeacher.addEventListener("click", () => {
+      dom.teacherModal.classList.remove("open");
+    });
+    dom.btnSaveCustomLevel.addEventListener("click", () => {
+      const title = dom.customTitleInput.value.trim() || "自定义购物任务";
+      const zh = dom.customZhInput.value.trim() || "请按购物清单选购商品。";
+      const py = dom.customPyInput.value.trim();
+      const en = dom.customEnInput.value.trim();
+      const budget = Math.max(5, Number(dom.customBudgetInput.value) || 30);
+      const rawTargets = dom.customTargetsInput.value.split(",");
+
+      const targets = {};
+      const checklist = [];
+      const shelves = new Set();
+
+      rawTargets.forEach((pair) => {
+        const [rawId, rawQty] = pair.split(":").map((s) => s.trim());
+        const p = PRODUCTS[rawId];
+        const qty = Math.max(1, Number(rawQty) || 1);
+        if (p) {
+          targets[p.id] = qty;
+          shelves.add(p.shelf);
+          checklist.push({
+            item: p.id,
+            qty,
+            zh: `${qty}${p.mw}${p.zh}`,
+            py: `${qty} ${p.mwPy} ${p.py}`,
+            en: `${qty} ${p.mwEn}(s) of ${p.en}`
+          });
+        }
+      });
+
+      if (checklist.length === 0) {
+        targets.greentea = 1;
+        shelves.add("snacks");
+        checklist.push({ item: "greentea", qty: 1, zh: "1瓶绿茶", py: "yì píng lǜchá", en: "1 bottle of Green Tea" });
+      }
+
+      LEVELS.push({
+        id: `custom_${Date.now()}`,
+        selectTitle: title,
+        missionZh: zh,
+        missionPy: py,
+        missionEn: en,
+        audioText: zh,
+        budget,
+        type: "exact",
+        targets,
+        checklist,
+        targetShelves: Array.from(shelves),
+        distractorFeedback: {},
+        guideFaq: [
+          {
+            qZh: "这关是老师设计的任务吗？",
+            aZh: "没错！你可以点击上方“位置提示”或“重复语音”来完成老师布置的采购清单。",
+            aPy: "Méicuò! Kěyǐ diǎnjī wèizhi tíshì lái wánchéng rènwu.",
+            aEn: "Yes! Use Location Hint or Replay Audio above to complete your teacher's custom list."
+          }
+        ],
+        reviewAdvice: "已完成教师自定义任务！尝试用刚学的词汇造一个“我想买……”的完整中文句子吧。"
+      });
+
+      rebuildLevelOptions();
+      dom.teacherModal.classList.remove("open");
+      loadLevel(LEVELS.length - 1);
+    });
+
+    dom.btnExportLevels.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(LEVELS, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "supermarket_chinese_levels.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  function setupHighDPICanvas() {
+    const dpr = 2;
+    dom.gameCanvas.width = WORLD_W * dpr;
+    dom.gameCanvas.height = WORLD_H * dpr;
+    const ctx = dom.gameCanvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return ctx;
+  }
+
+  function init() {
+    cacheDom();
+    const ctx = setupHighDPICanvas();
+    bindEvents();
+    loadLevel(0);
+
+    let last=0;
+    function frame(time) {
+      if(!last) last=time-17;
+      let steps=Math.min(4,Math.floor((time-last)*.06));
+      if(steps>0){
+        last=time-(time-last)%(1000/60);
+        if(!document.querySelector('.modal-backdrop.open')){
+          while(steps--){state.tick++;updateMovement()}
+          renderScene(ctx);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+
+  </script>
+</body>
+</html>
